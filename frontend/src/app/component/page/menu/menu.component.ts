@@ -123,6 +123,9 @@ export class MenuListComponent implements OnInit {
     editDialogVisible: boolean = false
     showEditDialog(){
         this.editDialogVisible = true
+    }
+
+    closeEditDialog(){
         this.editForm = {
             _id: '',
             mainId: '',
@@ -135,9 +138,7 @@ export class MenuListComponent implements OnInit {
             excelFunctionCode: '',
             excelFunctionName: ''
         }
-    }
-
-    closeEditDialog(){
+        this.okText = 'Create'
         this.editDialogVisible = false
     }
 
@@ -148,31 +149,15 @@ export class MenuListComponent implements OnInit {
         if (res.error) {
             this.message.error(res.error)
         } else if (res.matchedCount === 1 || !res.error) {
-            this.editForm = {
-                _id: '',
-                mainId: '',
-                name: '',
-                icon: '',
-                path: '',
-                sort: 0,
-                type: '',
-                menuIds: [],
-                excelFunctionCode: '',
-                excelFunctionName: ''
-            }
-
             this.message.success('Save successful!')
             this.closeEditDialog()
             this.loadSysMenuLists()
             this.loadMainItemLists()
-            
-            this.okText = 'Create'
         }
     }
 
     async getDataById(id: string) {
         const res = await getApiWithAuth(`/sys/menu/one/${id}`)
-        
         if (res.error) {
             this.message.error(res.error)
         } else if (!res.error) {
@@ -181,4 +166,4 @@ export class MenuListComponent implements OnInit {
             this.editDialogVisible = true
         }
     }
-} 
+}  
