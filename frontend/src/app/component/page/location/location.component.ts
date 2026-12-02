@@ -121,22 +121,6 @@ export class LocationComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadLocationLists()
-
-            this.editForm = {
-                _id: '',
-                placeCode: '',
-                placeName: '',
-                placeOtherName: '',
-                country: '',
-                address: '',
-                zipCode: '',
-                email: '',
-                phone: '',
-                fax: '',
-                remark: ''
-            }
-            
-            this.okText = 'Create'
         }
     }
 
@@ -151,6 +135,20 @@ export class LocationComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            _id: '',
+            placeCode: '',
+            placeName: '',
+            placeOtherName: '',
+            country: '',
+            address: '',
+            zipCode: '',
+            email: '',
+            phone: '',
+            fax: '',
+            remark: ''
+        }
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
