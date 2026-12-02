@@ -40,7 +40,7 @@
                         <div class="relative w-full">
                             <input
                                 type="number"
-                                class="left-6 w-full border rounded text-center"
+                                class="h-[36px] left-6 w-full border rounded text-center"
                                 name="qty"
                                 [(ngModel)]="stockInForm.qty"
                                 step="1"
@@ -56,7 +56,7 @@
                             </span>
                             <input
                                 type="number"
-                                class="left-6 w-full border rounded text-center"
+                                class="h-[36px] left-6 w-full border rounded text-center"
                                 name="qty"
                                 [(ngModel)]="stockInForm.totalCost"
                                 step="1"
@@ -73,7 +73,7 @@
                             </span>
                             <input
                                 type="number"
-                                class="left-6 w-full border rounded text-center"
+                                class="h-[36px] left-6 w-full border rounded text-center"
                                 name="qty"
                                 [(ngModel)]="stockInForm.totalPrice"
                                 step="1"
@@ -95,9 +95,11 @@
             </section>
         </div>
         <div class="lg:col-span-2">
-            @if (reloadProductLocation) {
+            <div class="py-2 overflow-auto">
+                @if (reloadProductLocation) {
                 <product-location/>
-            }
+                }
+            </div>
         </div>
     </div>
 </div>
