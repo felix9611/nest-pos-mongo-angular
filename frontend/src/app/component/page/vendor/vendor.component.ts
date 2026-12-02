@@ -135,21 +135,6 @@ export class VendorComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadVendorLists()
-
-            this.editForm = {
-                _id: '',
-                vendorCode: '',
-                vendorName: '',
-                vendorOtherName: '',
-                type: '',
-                email: '',
-                phone: '',
-                fax: '',
-                address: '',
-                contactPerson: '',
-                remark: '',
-            }
-            this.okText = 'Create'
         }
     }
 
@@ -165,6 +150,20 @@ export class VendorComponent {
 
     closeDialog() {
         this.editFormDialog = false
+        this.editForm = {
+            _id: '',
+            vendorCode: '',
+            vendorName: '',
+            vendorOtherName: '',
+            type: '',
+            email: '',
+            phone: '',
+            fax: '',
+            address: '',
+            contactPerson: '',
+            remark: '',
+        }
+        this.okText = 'Create'
     }
 
     handleRomeve(id: string) {
