@@ -20,26 +20,28 @@ import { ProductLocationListComponent } from '../product-location/product-locati
 import { UserStoreService } from '../../../../../state/user.service'
 import { Subscription } from 'rxjs'
 import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         NzDatePickerModule,
-        MatIconModule, 
+        MatIconModule,
         MatButtonModule,
         NzInputNumberModule,
         ProductLocationListComponent,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './stock-in.component.html'
 })
