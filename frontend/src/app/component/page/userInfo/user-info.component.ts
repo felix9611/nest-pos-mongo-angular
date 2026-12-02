@@ -63,7 +63,7 @@ export class UserInfoComponent implements OnInit {
         if (this.resetPwForm.newPassword === this.resetPwForm.againNewPassword) {
             const res = await postApiWithAuth('/sys/user/user-self/update-password', {  password: this.resetPwForm.newPassword })
 
-            if (res.renew === true) {
+            if (res.matchedCount) {
                 this.message.info(res.message)
                 this.closeResetPWDialog()
             } else {
