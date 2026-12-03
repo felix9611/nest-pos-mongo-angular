@@ -16,6 +16,7 @@ import { NzMessageService } from 'ng-zorro-antd/message'
 import { UserStoreService } from '../../../../../state/user.service'
 import { debounceTime, Subscription } from 'rxjs'
 import { findMenuItem } from '../../../tool-function'
+import moment from 'moment'
 
 @Component({
     imports: [
@@ -53,6 +54,9 @@ export class ReturnInvoiceDetailComponent implements OnInit {
          })
     }
 
+    dateFormat(data: string) {
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+    }
 
     ngOnDestroy() {
         if (this.userStoreService.menuRole$) {
@@ -84,6 +88,7 @@ export class ReturnInvoiceDetailComponent implements OnInit {
             this.message.error(data.error) 
         } else if (!data.error) {
             this.returnInvoiceForm = data
+            this.returnInvoiceForm.returnDate = this.dateFormat(this.returnInvoiceForm.returnDate) || ''
         }
     }
 
