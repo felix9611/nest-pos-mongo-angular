@@ -1,13 +1,11 @@
 <div class="bg-white p-[1rem]">
   @if (userRightInside.read) {
-    <div>
-      <div class="flex gap-5 py-2 text-[1rem]">
-        <div class="flex hover:text-[#ff9200]"  (click)="backToList()">
-            <div>
-              <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
-            </div>
-            <span class="py-[0.1rem] text-justify text-center">Return To Product List</span>
-          </div>
+    <div class="flex gap-5 py-2 text-[1rem]">
+      <div class="flex hover:text-[#ff9200]"  (click)="backToList()">
+        <div>
+          <mat-icon cl aria-hidden="false" fontIcon="chevron_left"></mat-icon>
+        </div>
+        <span class="py-[0.1rem] text-justify text-center">Return To Product List</span>
       </div>
     </div>
     <section
