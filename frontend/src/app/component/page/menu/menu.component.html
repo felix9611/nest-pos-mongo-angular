@@ -37,40 +37,44 @@
                             <td>{{ data.sort }}</td>
                             <td>
                                 <div class="flex gap-3">
-                                    <div 
-                                    *ngIf="userRightInside.update"
-                                        (click)="getDataById(data._id)" 
-                                        class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                                            Edit
-                                    </div>
+                                    @if (userRightInside.update) {
+                                        <div 
+                                            (click)="getDataById(data._id)" 
+                                            class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                                Edit
+                                        </div>
+                                    }
                                 </div>
                             </td>
                         </tr>
-                        <tr [nzExpand]="data.expand" *ngIf="data.childrens.length > 0">
-                            <nz-table nzFrontPagination="false" #nzTable [nzData]="data.childrens" nzTableLayout="fixed">
-                                <tbody>
-                                    @for (child of data.childrens; track child) {
-                                        <tr>
-                                            <td>{{ child.name }}</td>
-                                            <td>{{ child.icon }}</td>
-                                            <td>{{ child.path }}</td>
-                                            <td>{{ child.sort }}</td>
-                                            <td>
-                                                <div class="flex gap-3">
-                                                    <div 
-                                                        *ngIf="userRightInside.update"
-                                                        (click)="getDataById(child._id)" 
-                                                        class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
-                                                            Edit
+                        @if (data.childrens.length > 0) {
+                            <tr [nzExpand]="data.expand">
+                                <nz-table nzFrontPagination="false" #nzTable [nzData]="data.childrens" nzTableLayout="fixed">
+                                    <tbody>
+                                        @for (child of data.childrens; track child) {
+                                            <tr>
+                                                <td>{{ child.name }}</td>
+                                                <td>{{ child.icon }}</td>
+                                                <td>{{ child.path }}</td>
+                                                <td>{{ child.sort }}</td>
+                                                <td>
+                                                    <div class="flex gap-3">
+                                                        @if(userRightInside.update) {
+                                                            <div (click)="getDataById(child._id)" 
+                                                                class="w-[100px] hover:bg-[#90E975] bg-[#B7FFA1] border-1 border-[#3AB713] text-[#3AB713] text-center p-1 rounded-lg">
+                                                                    Edit
+                                                            </div>
+                                                        }
+                                                        
                                                     </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </nz-table>
-                        </tr>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </nz-table>
+                            </tr>
                         }
+                    }
                     </tbody>
                 </nz-table>
             </div>
