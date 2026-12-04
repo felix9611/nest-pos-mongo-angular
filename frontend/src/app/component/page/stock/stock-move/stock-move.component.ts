@@ -40,7 +40,6 @@ import { FilterListApi } from '../../../components/filter-list/filter-list.compo
         MatButtonModule,
         NzInputNumberModule,
         ProductLocationListComponent,
-        FilterListApiSmall,
         FilterListApi
     ],
     templateUrl: './stock-move.component.html'
