@@ -24,23 +24,27 @@ export class InvoiceService {
         const baseData = await this.invoiceModel.aggregate([
             { $match: { number }},
             {
+                $addFields: {
+                    memberObjectId: {
+                        $convert: {
+                            input: '$memberId',
+                            to: 'objectId',
+                            onError: null,
+                            onNull: null
+                        }
+                    }
+                }
+            },
+            {
                 $lookup: {
                     from: 'members',
-                    let: { memberIdStr: { $toObjectId: { $cond: { if: '$hasMemberId', then: '$memberId', else: null } } } },
-                    pipeline: [
-                        {
-                            $match: {
-                                $expr: {
-                                    $and: [
-                                        { $eq: ['$_id', '$$memberIdStr'] },
-                                        { $ne: ['$$memberIdStr', null] } // Skip if memberIdStr is null
-                                    ]
-                                }
-                            }
-                        }
-                    ],
+                    localField: 'memberObjectId',
+                    foreignField: '_id',
                     as: 'member'
                 }
+            },
+            {
+                $unset: 'memberObjectId'
             },
             { $unwind: { path: '$member', preserveNullAndEmptyArrays: true } },
         ]).exec()
