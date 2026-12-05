@@ -17,4 +17,5 @@ export interface MemberForm {
     memberSpecialDays: MemberSpecialDay[]
     _id?: string
     memberCode?: string
+    status: number
 }

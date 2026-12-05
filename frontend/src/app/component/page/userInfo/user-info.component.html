@@ -172,11 +172,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let data of userInfo.loginRecords">
-                        <td>{{ data.ipAddress }}</td>
-                        <td>{{ data.loginStatus }}</td>
-                        <td>{{ dateFormat(data.loginTime) }}</td>
-                    </tr>
+                    @for (data of userInfo.loginRecords; track data) {
+                        <tr>
+                            <td>{{ data.ipAddress }}</td>
+                            <td>{{ data.loginStatus }}</td>
+                            <td>{{ dateFormat(data.loginTime) }}</td>
+                        </tr>
+                    }
                 </tbody>
             </nz-table>
         </div>

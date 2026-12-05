@@ -26,32 +26,34 @@ import { FileViewComponent } from '../../../components/file-view-dialog/file-vie
 import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
 import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 // import { UploadComponentComponent } from '../../../components/upload-component/upload-component.component'
 
 @Component({
     // selector: 'app-footer',
     standalone: true,
     imports: [
-        CommonModule, 
+    CommonModule,
         NzFormModule,
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
         NzPaginationModule,
         NzSelectModule,
         NzDatePickerModule,
         NzCheckboxModule,
         NzInputNumberModule,
-        MatIconModule, 
-        MatButtonModule, 
+        MatIconModule,
+        MatButtonModule,
         NzUploadModule,
-        NzButtonModule, 
+        NzButtonModule,
         NzIconModule,
         NzModalModule,
         FileViewComponent,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './product-form.component.html',
     styleUrl: './product-form.component.css',

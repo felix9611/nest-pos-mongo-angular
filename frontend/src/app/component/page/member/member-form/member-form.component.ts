@@ -56,7 +56,8 @@ export class MemberFormComponent implements OnInit {
         fax: '',
         classId: '',
         remark: '',
-        memberSpecialDays: []
+        memberSpecialDays: [],
+        status: 0
     }
     
     specialDayForm: MemberSpecialDay = {
@@ -84,7 +85,8 @@ export class MemberFormComponent implements OnInit {
             fax: '',
             classId: '',
             remark: '',
-            memberSpecialDays: []
+            memberSpecialDays: [],
+            status: 0
         }
         this.specialDayForm = {
             name: '',

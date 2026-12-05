@@ -23,26 +23,27 @@ import { findMenuItem } from '../../../tool-function'
 import { Subscription } from 'rxjs'
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number'
 import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     standalone: true,
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
+        FormsModule,
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
         FormsModule,
         NzDatePickerModule,
-        MatIconModule, 
+        MatIconModule,
         MatButtonModule,
         NzInputNumberModule,
-        FilterListApiSmall
+        FilterListApi
     ],
     templateUrl: './stock-take-form.component.html',
     styleUrl: './stock-take-form.component.css',
@@ -138,6 +139,7 @@ await: any
             this.message.error(res.error)
         } else if (!res.error) {
             this.editForm = res
+            this.editForm.createdTime = res.createdTime.split('T')[0]
         }
     }
 

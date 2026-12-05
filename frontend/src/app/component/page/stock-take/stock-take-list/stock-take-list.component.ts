@@ -19,22 +19,24 @@ import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
 import { Subscription } from 'rxjs'
 import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../../components/filter-list/filter-list.component';
 
 @Component({
     standalone: true,
     imports: [
-        NzSelectModule, 
-        NzCheckboxModule, 
-        CommonModule, 
-        NzFormModule, 
-        NzButtonModule, 
-        FormsModule, 
-        NzModalModule, 
-        NzTableModule, 
-        NzInputModule, 
-        NzPaginationModule, 
+        NzSelectModule,
+        NzCheckboxModule,
+        CommonModule,
+        NzFormModule,
+        NzButtonModule,
         FormsModule,
-        FilterListApiSmall
+        NzModalModule,
+        NzTableModule,
+        NzInputModule,
+        NzPaginationModule,
+        FormsModule,
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './stock-take-list.component.html',
     styleUrl: './stock-take-list.component.css',

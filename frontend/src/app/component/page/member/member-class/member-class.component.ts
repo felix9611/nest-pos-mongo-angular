@@ -102,7 +102,6 @@ export class MemberClassesComponent {
         const url = this.editForm._id === '' ? '/member/member-class/create' : `/member/member-class/update`
 
         const res = await postApiWithAuth(url, {
-            
             ...this.editForm,
             ...this.editForm._id ? { _id: this.editForm._id} : {},
         })
@@ -113,14 +112,6 @@ export class MemberClassesComponent {
             this.message.success('Save successful!')
             this.closeDialog()
             this.loadMemberClassesLists()
-
-            this.editForm = {
-                _id: '',
-                classCode: '',
-                className: '',
-                remark:  ''
-            }
-            this.okText = 'Create'
         }
     }
 
@@ -135,6 +126,13 @@ export class MemberClassesComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            _id: '',
+            classCode: '',
+            className: '',
+            remark:  ''
+        }
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 

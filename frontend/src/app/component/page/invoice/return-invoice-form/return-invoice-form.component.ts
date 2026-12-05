@@ -161,7 +161,9 @@ export class ReturnInvoiceFormComponent implements OnInit {
         this.returnInvoiceForm.returnItems.splice(index, 1)
     }
 
+
     async submitForm() {
+        this.returnInvoiceForm.returnLocationId = this.invoiceDetail.locationId
         const data = await postApiWithAuth('/return-invoice/create', this.returnInvoiceForm)
         if (data._id) {
             this.returnInvoiceForm = {

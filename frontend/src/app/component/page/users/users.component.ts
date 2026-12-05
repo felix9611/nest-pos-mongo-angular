@@ -19,6 +19,7 @@ import { findMenuItem } from '../../tool-function'
 import { UserStoreService } from '../../../../state/user.service'
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox'
 import { FilterListApiSmall, ListOption } from '../../components/filter-list-small/filter-list.component'
+import { FilterListApi } from '../../components/filter-list/filter-list.component'
 
 @Component({
     // selector: 'app-footer',
@@ -35,7 +36,8 @@ import { FilterListApiSmall, ListOption } from '../../components/filter-list-sma
         NzUploadModule,
         NzSelectModule,
         NzCheckboxModule,
-        FilterListApiSmall
+        FilterListApiSmall,
+        FilterListApi
     ],
     templateUrl: './users.component.html',
     styleUrl: './users.component.css',

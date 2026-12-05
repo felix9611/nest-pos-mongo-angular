@@ -113,14 +113,6 @@ export class DepartmentComponent {
             this.closeDialog()
             this.loadDepartmentLists()
 
-            this.editForm = {
-                _id: '',
-                deptCode: '',
-                deptName: '',
-                remark: ''
-            }
-            
-            this.okText = 'Create'
         }
     }
 
@@ -135,6 +127,13 @@ export class DepartmentComponent {
     }
 
     closeDialog() {
+        this.editForm = {
+            _id: '',
+            deptCode: '',
+            deptName: '',
+            remark: ''
+        }
+        this.okText = 'Create'
         this.editFormDialog = false
     }
 
