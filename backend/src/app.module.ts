@@ -30,6 +30,7 @@ import { ReturnInvoiceMoudule } from './module/returnInvoice/returnInvoice.modul
 import { JobDashboardModule } from './module/job-dashboard/job-dashboard.module'
 import { ApiKeyMoudule } from './module/apikey/apikey.module'
 import { ConfigModule, ConfigService } from '@nestjs/config'
+import { BlacklistMoudule } from './module/blacklist/blacklist.module'
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
     ReturnInvoiceMoudule,
     JobDashboardModule,
     ApiKeyMoudule,
+    BlacklistMoudule,
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

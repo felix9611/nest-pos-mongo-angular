@@ -7,11 +7,13 @@ import { JwtModule } from '@nestjs/jwt'
 import { jwtConstants } from './constants'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { ApiKeyMoudule } from '../apikey/apikey.module'
+import { BlacklistMoudule } from '../blacklist/blacklist.module'
 
 @Module({
   imports: [
     SysUserMoudule, 
     ApiKeyMoudule,
+    BlacklistMoudule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],  
