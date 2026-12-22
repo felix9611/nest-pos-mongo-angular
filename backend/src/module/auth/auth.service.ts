@@ -106,13 +106,6 @@ export class AuthService {
 
   async apiLogin(req: ApiKeyLoginBody) {
     const data = await this.apiKeyService.getKeyData(req.source)
-
-     if (!data) {
-      return {
-        msg: 'Source not found'
-      }
-    }
-
     const { valid, needsRehash } = await verifyPassword(req.answer, data?.key ?? '')
     if (!data || !valid) {
       throw new UnauthorizedException('Not allowed to login!')
@@ -120,24 +113,15 @@ export class AuthService {
     if (needsRehash) {
       await this.apiKeyService.updatePassword(req.source, req.answer)
     }
-
-
-    if (!valid) {
-      return {
-        msg: 'Answer not match!'
-      }
-    } else {
-      const apiPayload = {
-        issuer: env.JWT_ISSUER,
-        source: data.source
-      }
-
-      return {
-        accessToken: await this.jwtService.signAsync(apiPayload, {
-          secret: env.JWT_SECRET,
-          issuer: env.JWT_ISSUER
-        })
-      }
+    const apiPayload = {
+      issuer: env.JWT_ISSUER,
+      source: data.source
+    }
+    return {
+      accessToken: await this.jwtService.signAsync(apiPayload, {
+        secret: env.JWT_SECRET,
+        issuer: env.JWT_ISSUER
+      })
     }
   }
 }
