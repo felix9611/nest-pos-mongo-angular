@@ -13,9 +13,9 @@ async function bootstrap() {
   })
 
   const config = new DocumentBuilder()
-  .setTitle('Fixedasset in angular')
-  .setDescription('The fixedasset by nestjs and angular')
-  .setVersion('1.0')
+  .setTitle('POS in angular')
+  .setDescription('The pos system by nestjs and angular')
+  .setVersion('2.0')
   .addBearerAuth()
   .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config)
