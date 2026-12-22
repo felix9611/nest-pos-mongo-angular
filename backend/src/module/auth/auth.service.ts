@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { SysUserService } from '../sys-user/sysUser.service'
 import { JwtService } from '@nestjs/jwt'
-import { hashPassword, salt } from '../../tool/password-tools'
-import { ApiKeyLoginBody, InvalidApiAddress } from './auth.dto'
+import { hashPassword, verifyPassword } from '../../tool/password-tools'
+import { ApiKeyLoginBody } from './auth.dto'
 import { env } from 'process'
 import { isIP } from 'net'
 import { ApiKeyService } from '../apikey/apikey.service'
@@ -29,7 +29,7 @@ export class AuthService {
     const banIPcount: number = await this.blacklistService.blacklistLength()
 
     if (banIPcount > 0) {
-      banIP = await this.blacklistService.isBlocked(ipAddress)
+      banIP = await this.blacklistService.isBlocked(ip)
     }
 
     // Validate IP address and Ray ID
@@ -43,13 +43,13 @@ export class AuthService {
 
     const user = await this.usersService.findOneUserAllData(username)
 
-    // Validate user and password
-    const passwordString = hashPassword(password, salt)
-
-    if (!user || user.password !== passwordString) {
+    const { valid, needsRehash } = await verifyPassword(password, user?.password ?? '')
+    if (!user || !valid) {
       await this.usersService.saveLoginRecord(username, ip, 'Failed', ray)
-
       throw new UnauthorizedException('Not allowed to login!')
+    }
+    if (needsRehash) {
+      await this.usersService.updatePassword(user.username, password)
     }
 
     const payload = {
@@ -76,34 +76,6 @@ export class AuthService {
     return { accessToken }
   }
 
-  async verifyToken(token: string) {
-    const [type, tokenString] = token.split(' ') ?? []
-    if (type === 'Bearer') {
-      try {
-        const decoded = await this.jwtService.verifyAsync(tokenString, {
-          secret: env.JWT_SECRET,
-          issuer: env.JWT_ISSUER
-        })
-
-        const user = await this.usersService.findOneUserAllData(decoded.username)
-
-        if (!user) {
-          throw new UnauthorizedException('Invalid access')
-        } else {
-          return {
-            status: true
-          }
-        }
-      } catch (error) {
-        throw new UnauthorizedException('Invalid or expired token')
-      }
-    } else {
-      return {
-        msg: 'Invalid token!'
-      }
-    }
-  }
-
   async apiLogin(req: ApiKeyLoginBody) {
     const data = await this.apiKeyService.getKeyData(req.source)
 
@@ -113,9 +85,16 @@ export class AuthService {
       }
     }
 
-    const keyString = hashPassword(req.answer, salt)
+    const { valid, needsRehash } = await verifyPassword(req.answer, data?.key ?? '')
+    if (!data || !valid) {
+      throw new UnauthorizedException('Not allowed to login!')
+    }
+    if (needsRehash) {
+      await this.apiKeyService.updatePassword(req.source, req.answer)
+    }
 
-    if (data.key !== keyString) {
+
+    if (!valid) {
       return {
         msg: 'Answer not match!'
       }

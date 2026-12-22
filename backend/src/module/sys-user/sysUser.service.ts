@@ -3,10 +3,8 @@ import { Injectable } from '@nestjs/common'
 import { SysUser } from './sysUser.schame'
 import { Model } from 'mongoose'
 import { InjectModel } from '@nestjs/mongoose'
-import { CreateUserDto, CreateUserRequestDto, ListUserRequestDto, UpdateUserDto } from './sysUser.dto'
-import { createUserKey } from './constants'
-import { hashPassword, salt } from '../../tool/password-tools'
-import { SysRole } from '../sys-role/role.schame'
+import { CreateUserRequestDto, ListUserRequestDto, UpdateUserDto } from './sysUser.dto'
+import { hashPassword } from '../../tool/password-tools'
 import { SysRoleService } from '../sys-role/role.service'
 import { Department } from '../department/department.schame'
 import { LoginRecord } from './login-reocrd.schame'
@@ -27,19 +25,31 @@ export class SysUserService {
   async createUser(createUserRequest: CreateUserRequestDto) {
     const { key, userData } = createUserRequest
 
-    if (key === createUserKey) {
-      const checkData = await this.sysUserModel.findOne({ username: userData.username, email: userData.email }).exec()
+    const envKey = process.env.CreateUserKey
+    if (!envKey) {
+      return {
+        error: 'Cannot without key!'
+      }
+    }
+    if (key === envKey) {
+      const checkData = await this.sysUserModel.findOne({ username: userData.username, email: userData.email, status: 1 }).exec()
 
-      if (checkData) {
+      if (checkData?.status === 1) {
         return {
           msg: 'The user already exist! Please check again!'
         }
       } else {
-        const newPasswordString = hashPassword('888888', salt)
+        const preset = process.env.PRESET_PW
+        if (!preset) {
+          return {
+            error: 'PRESET PASSWORD variable is not configured!'
+          }
+        }
+        const hashed = await hashPassword(preset)
 
         const finalData: any = {
           username: userData.username,
-          password: newPasswordString,
+          password: hashed,
           avatarBase64: userData.avatarBase64,
           email: userData.email,
           deptIds: userData.deptIds,
@@ -47,12 +57,22 @@ export class SysUserService {
           roles: userData.roles,
           status: 1,
           createdAt: new Date(),
-          updateAt: new Date(),
+          updatedAt: new Date(),
           superAdmin: userData.superAdmin,
           manager: userData.manager
         }
 
-        return await this.sysUserModel.create(finalData)
+        const res = await this.sysUserModel.create(finalData)
+
+        if (!res) {
+          return {
+            error: 'Create failure! Please try again!'
+          }
+        }
+
+        return {
+          message: res._id
+        }
       }
 
     } else {
@@ -71,9 +91,9 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      return await this.sysUserModel.updateOne({ _id: userData._id }, {
+      return await this.sysUserModel.updateOne({ _id: userData._id, status: 1 }, {
         ...userData,
-        updateAt: new Date()
+        updatedAt: new Date()
       }).exec()
     }
   }
@@ -86,9 +106,9 @@ export class SysUserService {
         error: 'This user has been voided! Please contact admin!'
       }
     } else {
-      const res = await this.sysUserModel.updateOne({ _id}, {
+      const res = await this.sysUserModel.updateOne({ _id, status: 1 }, {
         status: 0,
-        updateAt: new Date()
+        updatedAt: new Date()
       }).exec()
 
       if (res.modifiedCount === 1) {
@@ -106,10 +126,10 @@ export class SysUserService {
   async updatePassword(username: string, password: string) {
     const checkData = await this.sysUserModel.findOne({ username }).exec()
 
-    if (checkData) {
-      const newPasswordSting = hashPassword(password, salt)
+    if (checkData?.status === 1) {
+      const hashed = await hashPassword(password)
 
-      const res = await this.sysUserModel.updateOne({ username }, { password: newPasswordSting }).exec()
+      const res = await this.sysUserModel.updateOne({ username, status: 1 }, { password: hashed }).exec()
 
       if (res.modifiedCount === 1) {
         return {
@@ -131,7 +151,9 @@ export class SysUserService {
   }
 
   async getUserInfo(_id: string) {
-    const answer: any = await this.sysUserModel.findOne({ _id}).exec()
+    const answer: any = await this.sysUserModel.findOne({ _id, status: 1 }).exec()
+
+    if (!answer) return null
 
     const roleLists = await this.sysRoleService.getRolelistsByIds(answer.roles)
 
@@ -212,7 +234,9 @@ export class SysUserService {
   }
 
   async findOneUserAllData(username: string) {
-    const answer: any = await this.sysUserModel.findOne({ username }).exec()
+    const answer: any = await this.sysUserModel.findOne({ username, status: 1 }).exec()
+
+    if (!answer) return null
 
     const roleLists = await this.sysRoleService.getRolelistsByIds(answer.roles)
 
@@ -294,9 +318,9 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      return await this.sysUserModel.updateOne({ _id: checkData._id }, {
+      return await this.sysUserModel.updateOne({ _id: checkData._id, status: 1 }, {
         avatarBase64: photo,
-        updateAt: new Date()
+        updatedAt: new Date()
       })
     }
   }
