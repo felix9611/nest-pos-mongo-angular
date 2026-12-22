@@ -29,7 +29,6 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'If successful', type: VerifyTokenRes })
   @ApiResponse({ status: 201, description: 'If unsuccessful', type: ReturnMsg })
   @Get('verify-token')
-  @UseGuards(AuthGuard)
   async verfiyToken(@Req() req: any) {
     return await this.authService.verifyToken(req.headers.authorization)
   }
@@ -37,7 +36,6 @@ export class AuthController {
   @ApiOperation({ summary: 'Get User Profile'})
   @ApiResponse({ status: 200, description: 'If successful', type: UserDetailDto })
   @Get('user-profile')
-  @UseGuards(AuthGuard)
   async getUserProfile(@Req() req: any) {
     return await this.userService.findOneUser(req.user.username)
   }

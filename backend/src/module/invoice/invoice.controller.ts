@@ -19,7 +19,6 @@ export class InvoiceController {
     @ApiResponse({ description: 'If save successful', status: 201, type: InvoiceBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('api/:source/create')
-    @UseGuards(AuthGuard)
     async createFromOther(@Param('source') source: string, @Body() createData: CreateInvoiceFromApiDto) {
         return await this.invoiceService.createFromApi(createData, source)
     }
@@ -29,7 +28,6 @@ export class InvoiceController {
     @ApiResponse({ description: 'If save successful', status: 201, type: InvoiceBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('create')
-    @UseGuards(AuthGuard)
     async create(@Body() createData: CreateInvoiceDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === false) {
             if (!user.placeIds.includes(createData.locationId)) {
@@ -46,7 +44,6 @@ export class InvoiceController {
     @ApiResponse({ description: 'If save successful', status: 201, type: DetailInvoiceBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Get('one/:id')
-    @UseGuards(AuthGuard)
     async getOneById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         const data = await this.invoiceService.getOneById(id)
         if (user.superAdmin === true) {
@@ -65,7 +62,6 @@ export class InvoiceController {
     @ApiResponse({ description: 'If save successful', status: 201, type: DetailInvoiceBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Get('number/:number')
-    @UseGuards(AuthGuard)
     async getOneByNumber(@Param('number') number: string, @Req() { user }: { user: JwtPayload }) {
         return await this.invoiceService.getOneByNumber(number)
     }
@@ -74,7 +70,6 @@ export class InvoiceController {
     @ApiBody({ type: ListInvoiceQueryReq })
     @ApiResponse({ description: 'Result', status: 201, type: ListInvoiceQueryRes })
     @Post('filter/list')
-    @UseGuards(AuthGuard)
     async listWithFilter(@Body() req: InvoiceListRequestDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return this.invoiceService.listWithFilter(req)
@@ -91,7 +86,6 @@ export class InvoiceController {
     @ApiBody({ type: ListInvoiceQueryReq })
     @ApiResponse({ description: 'Result', status: 201, type: ListInvoiceQueryRes })
     @Post('list')
-    @UseGuards(AuthGuard)
     async listAndPage(@Body() req: InvoiceListRequestDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return this.invoiceService.listPage(req)
@@ -107,7 +101,6 @@ export class InvoiceController {
     @ApiOperation({ summary: 'Void One by Id' })
     @ApiResponse({  description: 'Return message only', status: 200, type: ReturnMsg })
     @Get('void/:id')
-    @UseGuards(AuthGuard)
     async voidById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.invoiceService.invalidate(id)
@@ -120,7 +113,6 @@ export class InvoiceController {
     @ApiBody({ type: InvoiceQueryReq })
     @ApiResponse({ description: 'Result', status: 201, type: InvoiceQueryRes, isArray: true })
     @Post('query/data-group-by')
-    @UseGuards(AuthGuard)
     async getByDeptAndQty(@Body() query: DashboardReqDto) {
         return await this.invoiceQueryService.getByDataType(query)
     }

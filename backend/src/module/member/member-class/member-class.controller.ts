@@ -16,7 +16,6 @@ export class MemberClassController {
     @ApiResponse({ description: 'If save successful', status: 201, type: MemberClassBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('create')
-    @UseGuards(AuthGuard)
     async create(@Body() createData: UpdateMemberClassDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.memberClassService.create(createData)
@@ -29,7 +28,6 @@ export class MemberClassController {
     @ApiBody({ type: UpdateMemberClassBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('update')
-    @UseGuards(AuthGuard)
     async update(@Body() updateDto: UpdateMemberClassDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.memberClassService.update(updateDto)
@@ -42,7 +40,6 @@ export class MemberClassController {
     @ApiResponse({ description: 'If successful', status: 201, type: MemberClassBody })
     @ApiResponse({ description: 'If no data', status: 200, type: ReturnMsg })
     @Get('one/:id')
-    @UseGuards(AuthGuard)
     async getOneById(@Param('id') id: string) {
         return await this.memberClassService.getOneById(id)
     }
@@ -50,7 +47,6 @@ export class MemberClassController {
     @ApiOperation({ summary: 'Void one by ID' })
     @ApiResponse({ description: 'Return message only', status: 200, type: ReturnMsg })
     @Get('remove/:id')
-    @UseGuards(AuthGuard)
     async removeById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.memberClassService.invalidate(id)
@@ -62,7 +58,6 @@ export class MemberClassController {
     @ApiOperation({ summary: 'Get all Data' })
     @ApiResponse({ description: 'If successful', status: 201, type: [MemberClassBody] })
     @Get('getAll')
-    @UseGuards(AuthGuard)
     async getAll() {
         return this.memberClassService.findAll()
     }
@@ -71,7 +66,6 @@ export class MemberClassController {
     @ApiBody({ type: ListMemberClassQuery })
     @ApiResponse({ description: 'If successful', status: 201, type: ListMemberClassQueryRes })
     @Post('list')
-    @UseGuards(AuthGuard)
     async listAndPage(@Body() req: ListMemberClassRequestDto) {
         return this.memberClassService.listPage(req)
     }
@@ -81,7 +75,6 @@ export class MemberClassController {
     @ApiResponse({ description: 'If save successful', status: 201, type: MemberClassBody, isArray: true })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('batch-create')
-    @UseGuards(AuthGuard)
     async importData(@Body() createDatas: CreateMemberClassDto[], @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.memberClassService.importData(createDatas)

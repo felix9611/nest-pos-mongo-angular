@@ -16,7 +16,6 @@ export class CodeTypeController {
     @ApiResponse({ description: 'If save successful', status: 201, type: CodeTypeBody  })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('create')
-    @UseGuards(AuthGuard)
     async create(@Body() createData: UpdateCodeTypeDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.codeTypeService.create(createData)
@@ -29,7 +28,6 @@ export class CodeTypeController {
     @ApiBody({ type: UpdateCodeTypeBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('update')
-    @UseGuards(AuthGuard)
     async update(@Body() updateDto: UpdateCodeTypeDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.codeTypeService.update(updateDto)
@@ -42,7 +40,6 @@ export class CodeTypeController {
     @ApiResponse({ description: 'If successful', status: 201, type: CodeTypeBody })
     @ApiResponse({ description: 'If not successful', status: 200, type: ReturnMsg })
     @Get('one/:id')
-    @UseGuards(AuthGuard)
     async getOneById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.codeTypeService.getOneById(id)
@@ -54,7 +51,6 @@ export class CodeTypeController {
     @ApiOperation({ summary: 'Void data by Id'})
     @ApiResponse({ description: 'Return message only', status: 200, type: ReturnMsg })
     @Get('remove/:id')
-    @UseGuards(AuthGuard)
     async removeById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.codeTypeService.invalidateDepartment(id)
@@ -66,7 +62,6 @@ export class CodeTypeController {
     @ApiOperation({ summary: 'Get all data'})
     @ApiResponse({ description: 'If successful', status: 201, type: [CodeTypeBody] })
     @Get('getAll')
-    @UseGuards(AuthGuard)
     async getAll(@Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return this.codeTypeService.findAll()
@@ -79,7 +74,6 @@ export class CodeTypeController {
     @ApiBody({ type: ListCodeTypeQuery })
     @ApiResponse({ description: 'If successful', status: 201, type: [CodeTypeBody] })
     @Post('filter/list')
-    @UseGuards(AuthGuard)
     async listWithFilter(@Body() req: ListCodeTypeRequestDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return this.codeTypeService.listWithFilter(req)
@@ -92,7 +86,6 @@ export class CodeTypeController {
     @ApiBody({ type: ListCodeTypeQuery })
     @ApiResponse({ description: 'If successful', status: 201, type: ListCodeTypeQueryRes })
     @Post('list')
-    @UseGuards(AuthGuard)
     async listAndPage(@Body() req: ListCodeTypeRequestDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return this.codeTypeService.listPage(req)
@@ -104,7 +97,6 @@ export class CodeTypeController {
     @ApiOperation({ summary: 'Get data by type'})
     @ApiResponse({ description: 'If save successful', status: 201, type: [CodeTypeBody] })
     @Get('get-type/:type')
-    @UseGuards(AuthGuard)
     async getByType(@Param('type') type: string) {
         return await this.codeTypeService.getByType(type)
     }
@@ -113,7 +105,6 @@ export class CodeTypeController {
     @ApiBody({ description: 'Create Code Type', type: [CreateCodeTypeBody] })
     @ApiResponse({ description: 'return meessage', status: 200, type: ReturnMsg })
     @Post('batch-create')
-    @UseGuards(AuthGuard)
     async importData(@Body() importData: CreateCodeTypeBody[], @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.codeTypeService.importData(importData)
