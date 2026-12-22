@@ -32,7 +32,7 @@ export class SysUserService {
       }
     }
     if (timingSafeCompare(key, envKey)) {
-      const checkData = await this.sysUserModel.findOne({ username: userData.username, email: userData.email, status: 1 }).exec()
+      const checkData = await this.sysUserModel.findOne({ $or: [{ username: userData.username }, { email: userData.email }], status: 1 }).exec()
 
       if (checkData?.status === 1) {
         return {
