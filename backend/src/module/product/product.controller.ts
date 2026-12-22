@@ -1,6 +1,5 @@
 import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { ProductService } from './product.service'
-import { AuthGuard } from '../auth/AuthGuard'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { ReturnMsg } from '../../tool/open-api-body'
 import { BaseProductBody, CheckProductAndLocationDto, CheckProductAndLocationRequestBody, CheckProductAndLocationResponseBody, CreateProductDto, DashboardReqDto, GetByDeptAndQtyRequestBody, ListPageProductLocationRequest, ListPageProductLocationResponse, ListPageProductRequestBody, ListPageProductResponse, ListProductLocationtRequestDto, ListProductRequestDto, ProductBodyWithFiles, ProductLocationQueryResponse, PureProductBody, StockInOutProductLocationDto, StockInRequestBody, StockMoveProductLocationDto, StockMoveRequestBody, StockOutRequestBody, UpdateProductBody, UpdateProductDto } from './product.dto'
