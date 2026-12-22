@@ -1,6 +1,5 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { InvoiceService } from './invoice.service'
-import { AuthGuard } from '../auth/AuthGuard'
 import { CreateInvoiceBody, CreateInvoiceDto, CreateInvoiceFromApiDto, DashboardReqDto, DetailInvoiceBody, InvoiceBody, InvoiceListRequestDto, InvoiceQueryReq, InvoiceQueryRes, ListInvoiceQueryReq, ListInvoiceQueryRes } from './invoice.dto'
 import { InvoiceQueryService } from './invoice-query.service'
 import { ReturnMsg } from 'src/tool/open-api-body'

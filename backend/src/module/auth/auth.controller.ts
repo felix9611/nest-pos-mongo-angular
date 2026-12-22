@@ -1,7 +1,6 @@
 
-import { Body, Controller, Post, Get, HttpCode, HttpStatus, UseGuards, Req } from '@nestjs/common'
+import { Body, Controller, Post, Get, HttpCode, HttpStatus, Req } from '@nestjs/common'
 import { AuthService } from './auth.service'
-import { AuthGuard } from './AuthGuard'
 import { SysUserService } from '../sys-user/sysUser.service'
 import { Public } from './public.decorator'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'

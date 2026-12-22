@@ -1,7 +1,5 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from "@nestjs/common"
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from "@nestjs/common"
 import { JobDashboardService } from "./job-dashboard.server"
-import { ApiBody, ApiOperation } from "@nestjs/swagger"
-import { AuthGuard } from "../auth/AuthGuard"
 import { JobDashboard } from "./job-dashboard.schema"
 import { JwtPayload } from "../auth/auth.dto"
 import { ListJobDashboardRequestDto, UpdateJobDashboardStatusDto } from './job-dashboard.dto'

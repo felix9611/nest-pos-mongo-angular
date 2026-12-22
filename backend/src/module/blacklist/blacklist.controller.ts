@@ -1,8 +1,7 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { BlacklsitService } from './blacklist.service';
 import { BlackListCreateDto, ListBlacklistRequestDto } from './blacklist.dto';
 import { JwtPayload } from '../auth/auth.dto';
-import { AuthGuard } from '../auth/AuthGuard';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BlackList } from './blacklist.schema';
 import { ReturnMsg } from 'src/tool/open-api-body';

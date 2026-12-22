@@ -1,6 +1,5 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { CreateLocationBody, CreateLocationDto, ListLocationQuery, ListLocationQueryRes, ListLocationRequestDto, LocationBody, UpdateLocationBody, UpdateLocationDto } from './location.dto'
-import { AuthGuard } from '../auth/AuthGuard'
 import { LocationService } from './location.service'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { ReturnMsg } from '../../tool/open-api-body'

@@ -1,6 +1,5 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req, } from '@nestjs/common'
 import { MemberClassService } from './member-class.service'
-import { AuthGuard } from 'src/module/auth/AuthGuard'
 import { CreateMemberClassBody, CreateMemberClassDto, ListMemberClassQuery, ListMemberClassQueryRes, ListMemberClassRequestDto, MemberClassBody, UpdateMemberClassBody, UpdateMemberClassDto } from './member-class.dto'
 import { ReturnMsg } from 'src/tool/open-api-body'
 import { ApiBody, ApiResponse, ApiOperation } from '@nestjs/swagger'

@@ -1,6 +1,5 @@
-import { Controller, Body, Post, UseGuards, HttpException, HttpStatus, Req } from '@nestjs/common'
+import { Controller, Body, Post, HttpException, HttpStatus, Req } from '@nestjs/common'
 import { InvRecordService } from './InvRecord.service'
-import { AuthGuard } from '../auth/AuthGuard'
 import { DashboardReqBody, DashboardReqDto, DashboardResBody, ListInvRecordDto, ListInvRecordReq, ListInvRecordRes } from './InvRecord.dto'
 import { InvRecordQueryService } from './InvRecord-query.service'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'

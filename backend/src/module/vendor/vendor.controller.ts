@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { VendorService } from './vendor.service';
 import { CreateVendorBody, CreateVendorDto, ListVendorQuery, ListVendorQueryRes, ListVendorRequestDto, UpdateVendorBody, UpdateVendorDto, VendorBody } from './vendor.dto';
-import { AuthGuard } from '../auth/AuthGuard';
 import { ApiResponse, ApiOperation, ApiBody, ApiTags } from '@nestjs/swagger';
 import { ReturnMsg } from 'src/tool/open-api-body';
 import { JwtPayload } from '../auth/auth.dto';

@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { TaxInformationService } from './tax-information.service'
 import { UpdateDtoTaxInformation, TaxInformationListSearchDto, TaxInformationImportDto, TaxInformationBody, TaxInformationCreateBody, TaxInformationUpdateBody, TaxInformationListQuery, TaxInformationListQueryRes, TaxInfoForSalePoint } from './tax-information.dto'
-import { AuthGuard } from '../auth/AuthGuard'
 import { ReturnMsg } from 'src/tool/open-api-body'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { TaxInformation } from './tax-information.schame'

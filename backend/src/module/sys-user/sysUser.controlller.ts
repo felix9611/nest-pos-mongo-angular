@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
+import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { SysUserService } from './sysUser.service'
 import { CreateUserRequestDto, ListUserRequestDto, UpdateUserDto, CreateUserBody, FullUserBody, UpdateUserBody, SelfUpdatePasswordBody, UpdateAvatarBody, UpdatePasswordBody, SysRoleQueryRes, ListSysUserQuery } from './sysUser.dto'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
