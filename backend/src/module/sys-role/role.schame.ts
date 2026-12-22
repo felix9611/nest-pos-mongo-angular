@@ -8,7 +8,7 @@ export class SysRole extends BaseSchema {
     @Prop({ type: SchemaTypes.String, required: true })
     name!: string
 
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     code!: string
 
     @Prop({ type: SchemaTypes.String})

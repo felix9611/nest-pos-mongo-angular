@@ -6,7 +6,7 @@ export type InvRecordDocument = HydratedDocument<InvRecord>
 export class InvRecord {
     _id!: Types.ObjectId
 
-    @Prop({ type: Types.ObjectId, required: true, ref: 'Product' })
+    @Prop({ type: Types.ObjectId, required: true, ref: 'Product', index: true })
     productId!: Types.ObjectId
 
     @Prop({ type: Types.ObjectId, ref: 'Location' })

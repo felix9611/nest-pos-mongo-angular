@@ -5,7 +5,7 @@ import { BaseSchema } from '../base/baseSchema'
 export type ProductTypeDocument = HydratedDocument<ProductType>
 @Schema()
 export class ProductType extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     typeCode!: string
 
     @Prop({ type: SchemaTypes.String, required: true })

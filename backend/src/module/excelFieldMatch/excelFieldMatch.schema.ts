@@ -11,7 +11,7 @@ interface ExcelFieldList {
 export type ExcelFieldMatchDocument = HydratedDocument<ExcelFieldMatch>
 @Schema()
 export class ExcelFieldMatch extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     functionCode!: string
 
     @Prop({ type: SchemaTypes.String, required: true })

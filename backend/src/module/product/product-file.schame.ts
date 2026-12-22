@@ -5,7 +5,7 @@ import { BaseSchema } from '../base/baseSchema'
 export type ProductFileDocument = HydratedDocument<ProductFile>
 @Schema()
 export class ProductFile extends BaseSchema {
-    @Prop({ type: Types.ObjectId, required: true, ref: 'ProductList' })
+    @Prop({ type: Types.ObjectId, required: true, ref: 'ProductList', index: true })
     productId!: Types.ObjectId
 
     @Prop({ type: SchemaTypes.String })

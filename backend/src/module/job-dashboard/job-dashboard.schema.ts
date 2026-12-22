@@ -6,7 +6,7 @@ export type JobDashboardDocument = HydratedDocument<JobDashboard>
 
 @Schema()
 export class JobDashboard extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     number!: string
 
     @Prop({ type: SchemaTypes.String, required: true })

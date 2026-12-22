@@ -8,7 +8,7 @@ export class SysMenu extends BaseSchema {
     @Prop({ type: SchemaTypes.String })
     mainId?: string
 
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     name!: string
 
     @Prop({ type: SchemaTypes.String })

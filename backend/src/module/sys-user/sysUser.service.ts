@@ -28,9 +28,9 @@ export class SysUserService {
     const { key, userData } = createUserRequest
 
     if (key === createUserKey) {
-      const checkData = await this.sysUserModel.findOne({ username: userData.username, email: userData.email, status: 1 }).exec()
+      const checkData = await this.sysUserModel.findOne({ username: userData.username, email: userData.email }).exec()
 
-      if (checkData?.status === 1) {
+      if (checkData) {
         return {
           msg: 'The user already exist! Please check again!'
         }
@@ -71,7 +71,7 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      return await this.sysUserModel.updateOne({ _id: userData._id, status: 1 }, {
+      return await this.sysUserModel.updateOne({ _id: userData._id }, {
         ...userData,
         updateAt: new Date()
       }).exec()
@@ -86,7 +86,7 @@ export class SysUserService {
         error: 'This user has been voided! Please contact admin!'
       }
     } else {
-      const res = await this.sysUserModel.updateOne({ _id, status: 1 }, {
+      const res = await this.sysUserModel.updateOne({ _id}, {
         status: 0,
         updateAt: new Date()
       }).exec()
@@ -106,10 +106,10 @@ export class SysUserService {
   async updatePassword(username: string, password: string) {
     const checkData = await this.sysUserModel.findOne({ username }).exec()
 
-    if (checkData?.status === 1) {
+    if (checkData) {
       const newPasswordSting = hashPassword(password, salt)
 
-      const res = await this.sysUserModel.updateOne({ username, status: 1 }, { password: newPasswordSting }).exec()
+      const res = await this.sysUserModel.updateOne({ username }, { password: newPasswordSting }).exec()
 
       if (res.modifiedCount === 1) {
         return {
@@ -131,7 +131,7 @@ export class SysUserService {
   }
 
   async getUserInfo(_id: string) {
-    const answer: any = await this.sysUserModel.findOne({ _id, status: 1 }).exec()
+    const answer: any = await this.sysUserModel.findOne({ _id}).exec()
 
     const roleLists = await this.sysRoleService.getRolelistsByIds(answer.roles)
 
@@ -212,7 +212,7 @@ export class SysUserService {
   }
 
   async findOneUserAllData(username: string) {
-    const answer: any = await this.sysUserModel.findOne({ username, status: 1 }).exec()
+    const answer: any = await this.sysUserModel.findOne({ username }).exec()
 
     const roleLists = await this.sysRoleService.getRolelistsByIds(answer.roles)
 
@@ -294,7 +294,7 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      return await this.sysUserModel.updateOne({ _id: checkData._id, status: 1 }, {
+      return await this.sysUserModel.updateOne({ _id: checkData._id }, {
         avatarBase64: photo,
         updateAt: new Date()
       })

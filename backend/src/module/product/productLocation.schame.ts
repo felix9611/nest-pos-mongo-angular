@@ -6,10 +6,10 @@ export type ProductLocationDocument = HydratedDocument<ProductLocation>
 export class ProductLocation {
     _id!: Types.ObjectId
     
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     productId!: Types.ObjectId
 
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     locationId!: Types.ObjectId
 
     @Prop({ type: SchemaTypes.Int32, required: true })
