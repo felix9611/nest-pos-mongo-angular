@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common'
 import { SysUser } from './sysUser.schame'
 import { Model } from 'mongoose'
@@ -339,8 +338,3 @@ export class SysUserService {
     return await create.save()
   }
 }
-
-function isKeyValid(envKey: string | undefined) {
-  throw new Error('Function not implemented.')
-}
-

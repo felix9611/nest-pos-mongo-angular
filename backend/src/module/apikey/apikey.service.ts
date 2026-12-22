@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
-import { ApiKey, ApiKeySchema } from './apikey.schame'
+import { ApiKey } from './apikey.schame'
 import { Model } from 'mongoose'
 import { hashPassword } from 'src/tool/password-tools'
 

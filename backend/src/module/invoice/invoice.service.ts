@@ -308,7 +308,7 @@ export class InvoiceService {
         } else { 
             await this.invoiceModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
     
             await this.actionRecordService.saveRecord({
@@ -318,7 +318,7 @@ export class InvoiceService {
                 actionData: {
                     _id,
                     status: 0,
-                    updateAt: new Date()
+                    updatedAt: new Date()
                 },
                 actionSuccess: 'Success',
                 createdAt: new Date()

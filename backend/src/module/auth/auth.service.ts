@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { SysUserService } from '../sys-user/sysUser.service'
 import { JwtService } from '@nestjs/jwt'
-import { hashPassword, verifyPassword } from '../../tool/password-tools'
+import { verifyPassword } from '../../tool/password-tools'
 import { ApiKeyLoginBody } from './auth.dto'
 import { env } from 'process'
 import { isIP } from 'net'
