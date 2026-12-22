@@ -37,7 +37,7 @@ export class ProductLocationService {
         } = data
 
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
@@ -151,7 +151,7 @@ export class ProductLocationService {
         const { productCode, productId, placeCode, locationId, qty, totalCost, totalPrice } = data
 
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
@@ -216,7 +216,7 @@ export class ProductLocationService {
         const { productCode, productId, placeCode, locationId, qty, totalCost, totalPrice } = data
 
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
