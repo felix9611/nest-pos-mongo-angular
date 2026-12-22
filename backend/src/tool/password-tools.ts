@@ -25,6 +25,10 @@ function scryptAsync(
 }
 
 export async function hashPassword(password: string): Promise<string> {
+  if (typeof password !== 'string' || !password) {
+    throw new Error('Password must be a non-empty string')
+  }
+
   const salt = crypto.randomBytes(16).toString('hex')
   const { N, r, p, keylen, maxmem } = SCRYPT_PARAMS
   const derivedKey = await scryptAsync(password, salt, keylen, { N, r, p, maxmem })
@@ -35,29 +39,56 @@ export async function verifyPassword(
   password: string,
   storedHash: string,
 ): Promise<{ valid: boolean; needsRehash: boolean }> {
-  if (!password || !storedHash) {
+  if (
+    typeof password !== 'string' ||
+    typeof storedHash !== 'string' ||
+    !password ||
+    !storedHash
+  ) {
     return { valid: false, needsRehash: false }
   }
 
   if (storedHash.startsWith('scrypt$')) {
     const parts = storedHash.split('$')
-    if (parts.length !== 6) return { valid: false, needsRehash: false }
+    if (parts.length !== 6) {
+      return { valid: false, needsRehash: false }
+    }
 
     const [, nStr, rStr, pStr, salt, keyHex] = parts
     const N = Number(nStr)
     const r = Number(rStr)
     const p = Number(pStr)
-    if (!Number.isInteger(N) || !Number.isInteger(r) || !Number.isInteger(p) || !salt || !keyHex) {
+    const isPowerOfTwo = Number.isInteger(N) && N >= 2 && (N & (N - 1)) === 0
+
+    if (
+      !isPowerOfTwo ||
+      !Number.isInteger(r) ||
+      r < 1 ||
+      !Number.isInteger(p) ||
+      p < 1 ||
+      !salt ||
+      !/^[0-9a-f]+$/i.test(keyHex) ||
+      keyHex.length % 2 !== 0
+    ) {
       return { valid: false, needsRehash: false }
     }
 
     const storedKey = Buffer.from(keyHex, 'hex')
-    const derivedKey = await scryptAsync(password, salt, storedKey.length, {
-      N,
-      r,
-      p,
-      maxmem: SCRYPT_PARAMS.maxmem,
-    })
+    if (storedKey.length === 0) {
+      return { valid: false, needsRehash: false }
+    }
+
+    let derivedKey: Buffer
+    try {
+      derivedKey = await scryptAsync(password, salt, storedKey.length, {
+        N,
+        r,
+        p,
+        maxmem: SCRYPT_PARAMS.maxmem,
+      })
+    } catch {
+      return { valid: false, needsRehash: false }
+    }
 
     if (storedKey.length !== derivedKey.length) {
       return { valid: false, needsRehash: false }
@@ -81,7 +112,7 @@ export async function verifyPassword(
 }
 
 export function timingSafeCompare(input: unknown, expected: string): boolean {
-  if (typeof input !== 'string' || !expected) {
+  if (typeof input !== 'string' || typeof expected !== 'string' || !expected) {
     return false
   }
   const a = crypto.createHash('sha256').update(input, 'utf8').digest()
