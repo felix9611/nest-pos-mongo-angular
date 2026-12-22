@@ -79,4 +79,13 @@ export async function verifyPassword(
   const valid = crypto.timingSafeEqual(a, b)
   return { valid, needsRehash: valid }
 }
+
+export function timingSafeCompare(input: unknown, expected: string): boolean {
+  if (typeof input !== 'string' || !expected) {
+    return false
+  }
+  const a = crypto.createHash('sha256').update(input, 'utf8').digest()
+  const b = crypto.createHash('sha256').update(expected, 'utf8').digest()
+  return crypto.timingSafeEqual(a, b)
+}
   
