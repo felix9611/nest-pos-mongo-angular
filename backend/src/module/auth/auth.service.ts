@@ -76,6 +76,34 @@ export class AuthService {
     return { accessToken }
   }
 
+  async verifyToken(token: string) {
+    const [type, tokenString] = token.split(' ') ?? []
+    if (type === 'Bearer') {
+      try {
+        const decoded = await this.jwtService.verifyAsync(tokenString, {
+          secret: env.JWT_SECRET,
+          issuer: env.JWT_ISSUER
+        })
+
+        const user = await this.usersService.findOneUserAllData(decoded.username)
+
+        if (!user) {
+          throw new UnauthorizedException('Invalid access')
+        } else {
+          return {
+            status: true
+          }
+        }
+      } catch (error) {
+        throw new UnauthorizedException('Invalid or expired token')
+      }
+    } else {
+      return {
+        msg: 'Invalid token!'
+      }
+    }
+  }
+
   async apiLogin(req: ApiKeyLoginBody) {
     const data = await this.apiKeyService.getKeyData(req.source)
 
