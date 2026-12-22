@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { SysUser } from './sysUser.schame'
 import { Model } from 'mongoose'
 import { InjectModel } from '@nestjs/mongoose'
@@ -22,65 +22,50 @@ export class SysUserService {
   ) {}
 
   async createUser(createUserRequest: CreateUserRequestDto) {
-    const { key, userData } = createUserRequest
+    const { userData } = createUserRequest
 
-    const envKey = process.env.CreateUserKey
+    const checkData = await this.sysUserModel.findOne({ $or: [{ username: userData.username }, { email: userData.email }], status: 1 }).exec()
 
-    if (!envKey) {
+    if (checkData?.status === 1) {
       return {
-        error: 'Cannot without key!'
+        msg: 'The user already exist! Please check again!'
       }
-    }
-    if (timingSafeCompare(key, envKey)) {
-      const checkData = await this.sysUserModel.findOne({ $or: [{ username: userData.username }, { email: userData.email }], status: 1 }).exec()
-
-      if (checkData?.status === 1) {
-        return {
-          msg: 'The user already exist! Please check again!'
-        }
-      } else {
-        const preset = process.env.PRESET_PW
-        if (!preset) {
-          return {
-            error: 'PRESET PASSWORD variable is not configured!'
-          }
-        }
-        const hashed = await hashPassword(preset)
-
-        const finalData: any = {
-          username: userData.username,
-          password: hashed,
-          avatarBase64: userData.avatarBase64,
-          email: userData.email,
-          deptIds: userData.deptIds,
-          placeIds: userData.placeIds,
-          roles: userData.roles,
-          status: 1,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          superAdmin: userData.superAdmin,
-          manager: userData.manager
-        }
-
-        const res = await this.sysUserModel.create(finalData)
-
-        if (!res) {
-          return {
-            error: 'Create failure! Please try again!'
-          }
-        }
-
-        return {
-          message: res._id
-        }
-      }
-
     } else {
+      const preset = process.env.PRESET_PW
+      if (!preset) {
+        return {
+            error: 'PRESET PASSWORD variable is not configured!'
+        }
+      }
+      const hashed = await hashPassword(preset)
+
+      const finalData: any = {
+        username: userData.username,
+        password: hashed,
+        avatarBase64: userData.avatarBase64,
+        email: userData.email,
+        deptIds: userData.deptIds,
+        placeIds: userData.placeIds,
+        roles: userData.roles,
+        status: 1,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        superAdmin: userData.superAdmin,
+        manager: userData.manager
+      }
+
+      const res = await this.sysUserModel.create(finalData)
+
+      if (!res) {
+        return {
+          error: 'Create failure! Please try again!'
+        }
+      }
+
       return {
-        error: 'Key not match! Please contact admin!'
+        message: res._id
       }
     }
-
   }
 
   async updateUser(userData: UpdateUserDto) {
@@ -91,10 +76,13 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      return await this.sysUserModel.updateOne({ _id: userData._id, status: 1 }, {
+      const res = await this.sysUserModel.updateOne({ _id: userData._id, status: 1 }, {
         ...userData,
         updatedAt: new Date()
       }).exec()
+      
+      if (!res) throw new HttpException({ message: 'Access denied' }, HttpStatus.BAD_REQUEST)
+      return res
     }
   }
 
