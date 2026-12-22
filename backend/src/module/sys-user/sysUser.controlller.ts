@@ -112,6 +112,10 @@ export class SysUserController {
     @ApiResponse({ description: 'Return data', status: 200, type: SysRoleQueryRes })
     @Post('list')
     async listPage(@Body() requestBody: ListUserRequestDto, @Req() { user }: { user: JwtPayload }) {
-        return await this.userService.listUser(requestBody)
+        if (user.superAdmin === true) {
+            return await this.userService.listUser(requestBody, true)
+        } else {
+            return await this.userService.listUser(requestBody, false)
+        }
     }
 }
