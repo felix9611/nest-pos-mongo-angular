@@ -68,6 +68,7 @@ export class InvoiceDetailComponent implements OnInit {
         } else if (!data.error) {
             this.invoiceDetail = data
             this.invoiceDetail.discount = this.invoiceDetail.discountType === '%' ? this.invoiceDetail.discount * 100 : this.invoiceDetail.discount
+            this.invoiceDetail.createdAt = moment(this.invoiceDetail.createdAt).format('DD-MM-YYYY HH:mm:ss')
         }
     }
 
