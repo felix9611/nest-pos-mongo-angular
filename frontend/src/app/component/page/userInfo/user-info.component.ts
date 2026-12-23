@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { UserStoreService } from '../../../../state/user.service'
 import { NzFormModule } from 'ng-zorro-antd/form'
@@ -12,7 +12,9 @@ import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload'
 import { Observable, Observer } from 'rxjs'
 import { uploadImgToBase64 } from '../../../../tool/imageUpload'
 import { NzTableModule } from 'ng-zorro-antd/table'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import moment from 'moment'
+
 @Component({
     // selector: 'app-footer',
     imports: [CommonModule, NzFormModule, NzInputModule, FormsModule, NzModalModule, NzIconModule, NzUploadModule, NzTableModule],
@@ -20,6 +22,7 @@ import moment from 'moment'
     styleUrl: './user-info.component.css',
 })
 export class UserInfoComponent implements OnInit {
+    private destroyRef = inject(DestroyRef)
     constructor(private userService: UserStoreService, private message: NzMessageService) {}
 
     userInfo: any = { 
@@ -44,10 +47,12 @@ export class UserInfoComponent implements OnInit {
     resetPwDialog: boolean = false
 
     ngOnInit() {
-        this.userService.user$.subscribe(user => {
-            this.userInfo = user
+        this.userService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(user => {
+                this.userInfo = user
         })
-    } 
+    }  
 
     openResetPWDialog() {
         this.resetPwDialog = true
@@ -69,11 +74,11 @@ export class UserInfoComponent implements OnInit {
         } else {
             const res = await postApiWithAuth('/sys/user/user-self/update-password', {  password: newPassword })
 
-            if (res.renew === true) {
+            if (res?.renew === true) {
                 this.message.info(res.message)
                 this.closeResetPWDialog()
             } else {
-                this.message.error(res.error || res.message)
+                this.message.error(res?.error || res?.message || 'Update failed')
             }  
         }
     }
