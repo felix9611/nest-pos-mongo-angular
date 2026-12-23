@@ -1,4 +1,4 @@
-import { environment } from '../environments/environment.development'
+import { environment } from '../environments/environment'
 const requestHeaders = new Headers()
 const contentType = 'application/json;charset=UTF-8'
 
@@ -9,7 +9,7 @@ export async function callPostApi(url: string, data: any) {
 
     if (localStorage.getItem('accessToken')) {
         const accessToken = localStorage.getItem('accessToken')
-        requestHeaders.set('Content-Type', accessToken || '')
+        requestHeaders.set('Authorization', accessToken || '')
     }
     const rawResponse = await fetch(finalUrl, {
         method: 'POST',

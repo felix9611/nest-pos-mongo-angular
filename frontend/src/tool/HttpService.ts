@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { environment } from '../environments/environment.development'
+import { environment } from '../environments/environment'
 import { LocalStorageService } from '../state/localStorage.service'
 import { resolve } from 'path'
 import { rejects } from 'assert'
@@ -18,10 +18,9 @@ export class HttpService {
 
         this.requestHeaders.set('Content-Type', this.contentType)
         if (this.localStorageService.getItem('accessToken')) {
-            this.requestHeaders.set('Content-Type', this.localStorageService.getItem('accessToken') || '')
+            this.requestHeaders.set('Authorization', this.localStorageService.getItem('accessToken') || '')
         }
         
-
         const rawResponse = await fetch(finalUrl, {
             method: 'GET',
             headers: this.requestHeaders
@@ -36,7 +35,7 @@ export class HttpService {
 
         this.requestHeaders.set('Content-Type', this.contentType)
         if (this.localStorageService.getItem('accessToken')) {
-            this.requestHeaders.set('Content-Type', this.localStorageService.getItem('accessToken') || '')
+            this.requestHeaders.set('Authorization', this.localStorageService.getItem('accessToken') || '')
         }
         const rawResponse = await fetch(finalUrl, {
                 method: 'POST',
@@ -45,18 +44,5 @@ export class HttpService {
         })
         const content: any = await rawResponse.json()
         return content
-
-
-        /*
-        const rawResponse = await fetch(finalUrl, {
-            method: 'POST',
-            headers: this.requestHeaders,
-            body: JSON.stringify(data)
-        })
-        const content: any = await rawResponse.json()
-        return content
-        */
-
     }
-
 }
