@@ -160,7 +160,7 @@ export class ProductListComponent {
     openQrCodeDialog(data: any) {
         this.qrCodeDialog = true
 
-        const qrCodeString = `${data.productCode}|${data.productName}|${data.producttype.typeCode}|${data.producttype.typeName}|${data.department.deptCode}|${data.department.deptName}`
+        const qrCodeString = `${data.productCode}|${data.productName}|${data.producttype?.typeCode}|${data.producttype?.typeName}|${data.department?.deptCode}|${data.department?.deptName}`
         this.qrCodeString = qrCodeString
 
         this.qrCodeDetails = [
@@ -168,8 +168,8 @@ export class ProductListComponent {
             { label: 'Product Name', value: data.productName ?? '' },
             { label: 'Type Code', value: data.producttype?.typeCode ?? '' },
             { label: 'Type Name', value: data.producttype?.typeName ?? '' },
-            { label: 'Department Code', value: data.producttype?.deptCode ?? '' },
-            { label: 'Department Name', value: data.producttype?.deptName ?? '' },
+            { label: 'Department Code', value: data.department?.deptCode ?? '' },
+            { label: 'Department Name', value: data.department?.deptName ?? '' },
         ]
     }
 
