@@ -105,7 +105,7 @@ export class StockDashboardComponent {
 
         const res = await this.runQueryData(dataQuery)
 
-        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'totalCost')
+        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'totalQty')
         const qtysDataSet = qtys[0].dataPoints
 
         this.byTypeAndQtys = {
