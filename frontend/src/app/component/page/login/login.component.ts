@@ -5,11 +5,9 @@ import { NglModule } from 'ng-lightning'
 import { FormsModule } from '@angular/forms'
 import { UserStoreService } from '../../../../state/user.service'
 import { HttpService } from '../../../../tool/HttpService'
-import { callPostApi } from '../../../../tool/call-http'
 import { getApiFromOutside, postApi } from '../../../../tool/httpRequest-public'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { postApiWithAuth } from '../../../../tool/httpRequest-auth'
-
 
 @Component({
     // selector: 'app-footer',
