@@ -104,8 +104,14 @@ export class UserStoreService {
     }
 
     async loadUserInfo() {
-        const data = await getApiWithAuth('/auth/user-profile')
-        this.setUser(data)
+        try {
+            const data = await getApiWithAuth('/auth/user-profile')
+            if (data && !data.error && data._id) {
+                this.setUser(data)
+            }
+        } catch {
+            this.setUser(this.initialState)
+        }
     }
 
     async verifyToken(): Promise<boolean> {
@@ -130,11 +136,12 @@ export class UserStoreService {
             this.setMenu([])
             return
         }
-        const data = await postApiWithAuth('/sys/menu/user/tree-menu', { ids: menuIds })
-        
-        if (!data) return
-
-        this.setMenu(Array.isArray(data) ? data : [])
+        try {
+            const data = await postApiWithAuth('/sys/menu/user/tree-menu', { ids: menuIds })
+            this.setMenu(Array.isArray(data) ? data : [])
+        } catch {
+            this.setMenu([])
+        }
     }
 
     async loadMenuRoles() {
@@ -143,10 +150,11 @@ export class UserStoreService {
             this.setMenuRole([])
             return
         }
-        const data = await postApiWithAuth('/sys/role/list-permission', { roleIds: user.roles })
-
-        if (!data) return
-
-        this.setMenuRole(Array.isArray(data) ? data : [])
+        try {
+            const data = await postApiWithAuth('/sys/role/list-permission', { roleIds: user.roles })
+            this.setMenuRole(Array.isArray(data) ? data : [])
+        } catch {
+            this.setMenuRole([])
+        }
     }
 }
