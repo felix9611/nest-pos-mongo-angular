@@ -131,7 +131,10 @@ export class UserStoreService {
             return
         }
         const data = await postApiWithAuth('/sys/menu/user/tree-menu', { ids: menuIds })
-        this.setMenu(data)
+        
+        if (!data) return
+
+        this.setMenu(Array.isArray(data) ? data : [])
     }
 
     async loadMenuRoles() {
