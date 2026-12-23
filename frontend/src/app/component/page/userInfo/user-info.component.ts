@@ -45,9 +45,7 @@ export class UserInfoComponent implements OnInit {
 
     ngOnInit() {
         this.userService.user$.subscribe(user => {
-            console.log(user)
             this.userInfo = user
-            
         })
     } 
 
@@ -60,21 +58,25 @@ export class UserInfoComponent implements OnInit {
     }
 
     async submitForm() {
-        if (this.resetPwForm.newPassword === this.resetPwForm.againNewPassword) {
-            const res = await postApiWithAuth('/sys/user/user-self/update-password', {  password: this.resetPwForm.newPassword })
+        
+        const newPassword = typeof this.resetPwForm.newPassword === 'string' ? this.resetPwForm.newPassword : ''
+        const againNewPassword = typeof this.resetPwForm.againNewPassword === 'string' ? this.resetPwForm.againNewPassword : ''
+        
+        if (newPassword.length < 8) {
+            this.message.error('Password must length 8 digits or over!')
+        } else if (newPassword !== againNewPassword) {
+            this.message.error('Two passwords are inconsistent!')    
+        } else {
+            const res = await postApiWithAuth('/sys/user/user-self/update-password', {  password: newPassword })
 
-            if (res.matchedCount) {
+            if (res.renew === true) {
                 this.message.info(res.message)
                 this.closeResetPWDialog()
             } else {
-                this.message.error(res.error)
-            }
-            
-        } else {
-            this.message.error('Two passwords are inconsistent!')
+                this.message.error(res.error || res.message)
+            }  
         }
     }
-
     // upload
 
     loading = false
