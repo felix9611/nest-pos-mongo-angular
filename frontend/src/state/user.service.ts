@@ -33,8 +33,8 @@ export class UserStoreService {
     private userMenuRole: any[] = []
     private tokenSubject = new BehaviorSubject<string>(this.accessToken)
     private userSubject = new BehaviorSubject<UserInfo>(this.initialState)
-    private menuSubject = new BehaviorSubject<any[]>(this.userMenuRole)
-    private menuRoleSubject = new BehaviorSubject<any[]>(this.userMenu)
+    private menuSubject = new BehaviorSubject<any[]>(this.userMenu)
+    private menuRoleSubject = new BehaviorSubject<any[]>(this.userMenuRole)
     user$ = this.userSubject.asObservable()
     token$ = this.tokenSubject.asObservable()
     menu$ = this.menuSubject.asObservable()
