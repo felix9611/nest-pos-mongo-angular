@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { getApiWithAuth, postApiWithAuth } from '../../../../../tool/httpRequest-auth'
@@ -27,6 +27,7 @@ import { findMenuItem } from '../../../tool-function'
 import { UserStoreService } from '../../../../../state/user.service'
 import { FilterListApiSmall, ListOption } from '../../../components/filter-list-small/filter-list.component'
 import { FilterListApi } from '../../../components/filter-list/filter-list.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 // import { UploadComponentComponent } from '../../../components/upload-component/upload-component.component'
 
 @Component({
@@ -60,15 +61,19 @@ import { FilterListApi } from '../../../components/filter-list/filter-list.compo
 })
 export class ProductFormComponent implements OnInit {
     private rightSubscription: Subscription
+    private destroyRef = inject(DestroyRef)
     constructor(
         private route: ActivatedRoute, 
         private routeTo: Router,
         private message: NzMessageService,
         private userStoreService: UserStoreService
     ) {
-        this.changeEvent$.pipe(debounceTime(300)).subscribe(event => {
+        this.changeEvent$
+        .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+        .subscribe(event => {
             this.preAction(event.file.originFileObj);
         })
+        
         this.rightSubscription = this.userStoreService.menuRole$.subscribe((data: any) => {
             const answer = findMenuItem(data, 'Product List', 'product-list')
             this.userRightInside = {
