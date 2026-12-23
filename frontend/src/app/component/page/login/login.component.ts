@@ -53,10 +53,8 @@ export class LoginComponent implements OnInit{
     }
 
     cleanForm() {
-        this.loginForm = {
-            username: '',
-            password: ''
-        }
+        this.loginForm.username = ''
+        this.loginForm.password = ''
     }
 
     async getIpAdress() {
