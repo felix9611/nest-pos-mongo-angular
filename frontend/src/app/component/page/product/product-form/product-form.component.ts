@@ -356,7 +356,7 @@ export class ProductFormComponent implements OnInit {
         try {
             const res = await postApiWithAuth(url, payload);
         
-            this.vendors = res ?? [];
+            this.vendors = res ?? []
             this.vendorTotal = res.length ?? 0;
         
             this.vendorOptions = this.vendors.map((a: any) => ({
@@ -385,7 +385,7 @@ export class ProductFormComponent implements OnInit {
         body: Record<string, unknown>,
     ): Promise<ListOption[]> => {
         const payload = {
-          ...this.vendorSearchForm,
+          ...this.taxListSearchForm,
           ...body,
         }
     
