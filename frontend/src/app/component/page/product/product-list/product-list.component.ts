@@ -155,7 +155,7 @@ export class ProductListComponent {
 
     qrCodeDialog: boolean = false
     qrCodeString: string = ''
-    qrCodeRandomHtml: string = ''
+    qrCodeDetails: { label: string; value: string }[] = []
 
     openQrCodeDialog(data: any) {
         this.qrCodeDialog = true
@@ -163,16 +163,14 @@ export class ProductListComponent {
         const qrCodeString = `${data.productCode}|${data.productName}|${data.producttype.typeCode}|${data.producttype.typeName}|${data.department.deptCode}|${data.department.deptName}`
         this.qrCodeString = qrCodeString
 
-        this.qrCodeRandomHtml = `
-            <div class="px-3 text-left grid grid-cols-1">
-                <div><span class="font-bold">Product Code:</span>${data.productCode}</div>
-                <div><span class="font-bold">Product Name:</span> ${data.productName}</div>
-                <div><span class="font-bold">Type Code:</span> ${data.producttype.typeCode}</div>
-                <div><span class="font-bold">Type Name:</span> ${data.producttype.typeName}</div>
-                <div><span class="font-bold">Department Code:</span> ${data.department.deptCode}</div>
-                <div><span class="font-bold">Department Code:</span> ${data.department.deptName}</div>
-            </div>
-        `
+        this.qrCodeDetails = [
+            { label: 'Product Code', value: data.productCode ?? '' },
+            { label: 'Product Name', value: data.productName ?? '' },
+            { label: 'Type Code', value: data.producttype?.typeCode ?? '' },
+            { label: 'Type Name', value: data.producttype?.typeName ?? '' },
+            { label: 'Department Code', value: data.producttype?.deptCode ?? '' },
+            { label: 'Department Name', value: data.producttype?.deptName ?? '' },
+        ]
     }
 
     openQrCodeDialogClose(event: any) {
