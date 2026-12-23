@@ -271,15 +271,6 @@ export class SysUserService {
       {
         $match: filters
       },
-      {
-        $lookup: {
-          from: 'departments', // Ensure correct collection name
-          let: { deptIdStr: { $toObjectId: '$deptId' } }, // Convert deptId to ObjectId
-          pipeline: [{ $match: { $expr: { $eq: ['$_id', '$$deptIdStr'] } } }],
-          as: 'department'
-        }
-      },
-      { $unwind: { path: '$department', preserveNullAndEmptyArrays: true } },
       { 
         ... admin ? {
           $project: { 
