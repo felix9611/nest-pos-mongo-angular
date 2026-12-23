@@ -147,6 +147,7 @@ export class ProductListComponent {
         if (res.message) {
             this.message.info(res.message)
             this.loadProductLists()
+            this.removeDialog = false
         } else {
             this.message.error(res.error)
         }

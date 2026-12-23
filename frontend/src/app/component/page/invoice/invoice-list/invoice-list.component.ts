@@ -158,7 +158,7 @@ export class InvoiceListComponent {
         if (!res.error) {
             this.message.info(res.message)
             this.loadInvoiceLists()
-            this.removeDialog = true
+            this.removeDialog = false
         } else {
             this.message.error(res.error)
         }
