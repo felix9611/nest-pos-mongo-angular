@@ -173,7 +173,7 @@
                                         @for (data of editForm.stockTakeItems; track data) {
                                             <tr>
                                                 <td>{{data.productCode}}</td>
-                                                <td>{{data.product.productName}}</td>
+                                                <td>{{data.product?.productName}}</td>
                                                 <td>{{data.qty}}</td>
                                                 <td>{{data.status}}</td>
                                                 <td>{{ dateFormat(data.checkTime) }}</td>
