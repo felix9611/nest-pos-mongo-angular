@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core'
+import { Component, OnInit, DestroyRef, inject } from '@angular/core'
 import { getApiWithAuth, postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzFormModule } from 'ng-zorro-antd/form'
 import { FormsModule } from '@angular/forms'
@@ -12,10 +12,11 @@ import { NzButtonModule } from 'ng-zorro-antd/button'
 import { MatButtonModule } from '@angular/material/button'
 import { NzModalModule } from 'ng-zorro-antd/modal'
 import { NzMessageService } from 'ng-zorro-antd/message'
-import { Subscription, timer } from 'rxjs'
+import { Subject, debounceTime, timer } from 'rxjs'
 import { Router } from '@angular/router'
 import { UserStoreService } from '../../../../state/user.service'
 import { FilterListApiSmall, ListOption } from '../../components/filter-list-small/filter-list.component'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 
 @Component({
     templateUrl: './sale-point.component.html',
@@ -28,40 +29,48 @@ import { FilterListApiSmall, ListOption } from '../../components/filter-list-sma
         NzInputNumberModule,
         NzTableModule,
         NzButtonModule,
-        MatButtonModule, 
+        MatButtonModule,
         NzModalModule,
         FilterListApiSmall
     ]
 })
 export class SalePointComponent implements OnInit {
-    private userRightSubscription: Subscription
+    private destroyRef = inject(DestroyRef)
+    private productCode$ = new Subject<string>()
+
     constructor(
         private routeTo: Router,
         private message: NzMessageService,
         private userStoreService: UserStoreService,
     ) {
-        this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
-            this.superAdmin = data.superAdmin
-            if (!(data.superAdmin || data.manager)) {
-                if (data.locations && data.locations.length === 1) {
-                    this.invoiceForm.locationId = data.locations[0]._id
+        this.userStoreService.user$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((data: any) => {
+                this.superAdmin = !!data?.superAdmin
+                if (!(data?.superAdmin || data?.manager)) {
+                    if (data?.locations?.length === 1) {
+                        const loc = data.locations[0]
+                        this.invoiceForm.locationId = loc._id
+                        this.invoiceForm.locationCode = loc.country || ''
+                        this.taxInfoFilter.countryCode = loc.country || ''
+                    }
                 }
-            }
-        })
+            })
+
+        this.productCode$
+            .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+            .subscribe((code) => {
+                this.fetchProductByCode(code)
+            })
     }
 
-    ngOnDestroy(): void {
-        if (this.userStoreService.user$) {
-            this.userRightSubscription.unsubscribe()
-        }
-    }
-
-    ngOnInit(): void { 
+    ngOnInit(): void {
         this.orgTotal = 0
         this.orgTotalAfterTax = 0
     }
 
     superAdmin: boolean = false
+    isSubmitting: boolean = false
 
     invoiceForm: CreateInvoiceForm = {
         memberId: '',
@@ -122,7 +131,7 @@ export class SalePointComponent implements OnInit {
         { type: '%' },
         { type: '$' },
     ]
-    
+
     payMethodCategory: any = [
         { key: 'Cash' },
         { key: 'IC Card' },
@@ -133,68 +142,93 @@ export class SalePointComponent implements OnInit {
     inputedProductList: any[] = []
     inputedPaymentList: any[] = []
 
-    async productCodeChanged(event: any) {
-        if (event) {
-            
-            const data = await getApiWithAuth(`/product/product-list/code/${event}`)
-            this.enterProductForm.productId = data._id
-            this.enterProductForm.retailPrice = data.retailPrice
-            this.productForm = data
+    productCodeChanged(event: string) {
+        this.productCode$.next(event || '')
+    }
 
-            if (data._id) {
-                this.qtyChanged(1)
-            }
-            
-            this.taxInfoFilter.taxType = data.taxType
-            if (this.places.length === 1) {
-                this.taxInfoFilter.countryCode = this.invoiceForm.locationCode
-                this.findTaxInfoForSalePoint()
-            }
+    private async fetchProductByCode(code: string) {
+        const trimmed = code.trim()
+        if (!trimmed) return
+
+        const data = await getApiWithAuth(`/product/product-list/code/${encodeURIComponent(trimmed)}`)
+        if (!data?._id || data.error) return
+
+        this.enterProductForm.productId = data._id
+        this.enterProductForm.productName = data.productName || ''
+        this.enterProductForm.retailPrice = Number(data.retailPrice) || 0
+        this.enterProductForm.qty = 1
+        this.productForm = data
+
+        this.taxInfoFilter.taxType = data.taxType || ''
+        if (!this.taxInfoFilter.countryCode && this.places.length === 1) {
+            this.taxInfoFilter.countryCode = this.places[0]?.country || this.invoiceForm.locationCode || ''
+        }
+
+        this.recalculateEnterProduct()
+
+        if (this.taxInfoFilter.taxType && this.taxInfoFilter.countryCode) {
+            await this.findTaxInfoForSalePoint()
         }
     }
 
-    locationIdChanged(event: any) {
-        if (event)  {
-            const data = this.places.find((item: any) => item._id === event)
-            this.taxInfoFilter.countryCode = data.country
+    locationIdChanged(event: string) {
+        if (!event) return
+        const data = this.places.find((item: any) => item._id === event)
+        if (!data) return
+
+        this.invoiceForm.locationCode = data.country || ''
+        this.taxInfoFilter.countryCode = data.country || ''
+        if (this.taxInfoFilter.taxType && this.taxInfoFilter.countryCode) {
             this.findTaxInfoForSalePoint()
         }
     }
 
-    qtyChanged(event: any) {
-        this.enterProductForm.qty = event
-        this.enterProductForm.allTotalPrice = event * this.enterProductForm.retailPrice
-        this.enterProductForm.taxAmount =  (event * (1 + this.enterProductForm.taxRate) * this.enterProductForm.retailPrice).toFixed(2)
-    }
+    recalculateEnterProduct() {
+        const qty = Math.max(Number(this.enterProductForm.qty) || 0, 0)
+        const retailPrice = Math.max(Number(this.enterProductForm.retailPrice) || 0, 0)
+        const discount = Math.max(Number(this.enterProductForm.discount) || 0, 0)
+        const taxRate = Number(this.enterProductForm.taxRate) || 0
 
-    typeChanged(event: any) {
-        if (event === '%') {
-            this.enterProductForm.allTotalPrice = this.enterProductForm.retailPrice * (1 - this.enterProductForm.discount /100) * this.enterProductForm.qty
-            this.enterProductForm.taxAmount =  ((1 + this.enterProductForm.taxRate) * this.enterProductForm.retailPrice * (1 - this.enterProductForm.discount /100) * this.enterProductForm.qty).toFixed(2)
-        } else if (event === '$') {
-            this.enterProductForm.allTotalPrice = (this.enterProductForm.retailPrice - this.enterProductForm.discount) * this.enterProductForm.qty
-            this.enterProductForm.taxAmount = ((this.enterProductForm.retailPrice  - this.enterProductForm.discount) * (1 + this.enterProductForm.taxRate) * this.enterProductForm.qty).toFixed(2)
+        let unitAfterDiscount = retailPrice
+        if (this.enterProductForm.discountType === '%') {
+            unitAfterDiscount = retailPrice * (1 - Math.min(discount, 100) / 100)
+        } else if (this.enterProductForm.discountType === '$') {
+            unitAfterDiscount = Math.max(retailPrice - discount, 0)
         }
+
+        const totalPrice = Number((unitAfterDiscount * qty).toFixed(2))
+        const afterTax = Number((totalPrice * (1 + taxRate)).toFixed(2))
+
+        this.enterProductForm.allTotalPrice = totalPrice
+        this.enterProductForm.taxAmount = afterTax
     }
 
     addToList() {
         const { productId, productCode, qty, allTotalPrice, discount, discountType, taxAmount, taxRate, taxCode, taxType } = this.enterProductForm
+        if (!productId) {
+            this.message.warning('Please enter a valid product code')
+            return
+        }
+        if (!qty || Number(qty) <= 0) {
+            this.message.warning('Quantity must be greater than 0')
+            return
+        }
+
         const addToList = {
             productId,
             productCode,
-            qty,
-            price: allTotalPrice,
-            discount,
-            discountType,
-            taxAmount, 
-            taxRate,
-            taxCode, 
-            taxType
+            qty: Number(qty),
+            price: Number(allTotalPrice) || 0,
+            discount: Number(discount) || 0,
+            discountType: discountType || '',
+            taxAmount: Number(taxAmount) || 0,
+            taxRate: Number(taxRate) || 0,
+            taxCode: taxCode || '',
+            taxType: taxType || ''
         }
 
-        this.inputedProductList.push(addToList)
-        this.orgTotalAfterTax += Number(taxAmount)
-        this.orgTotal += Number(allTotalPrice)
+        this.inputedProductList = [...this.inputedProductList, addToList]
+        this.recalculateInvoiceTotal()
 
         this.enterProductForm = {
             productCode: '',
@@ -206,10 +240,10 @@ export class SalePointComponent implements OnInit {
             discount: 0,
             discountType: '',
             allTotalPrice: 0,
-            taxAmount: 0, 
+            taxAmount: 0,
             taxType: '',
             taxCode: '',
-            taxRate: 0, 
+            taxRate: 0,
             taxRateDisplay: 0
         }
     }
@@ -220,22 +254,39 @@ export class SalePointComponent implements OnInit {
     // RIGHT
 
     removeItem(index: number) {
-        this.orgTotal -= Number(this.inputedProductList[index].price)
-        this.orgTotalAfterTax -= Number(this.inputedProductList[index].taxAmount)
-        this.inputedProductList.splice(index, 1)
+        this.inputedProductList = this.inputedProductList.filter((_, i) => i !== index)
+        this.recalculateInvoiceTotal()
+    }
 
-        if (this.inputedProductList.length === 0) {
-            this.orgTotal = 0
-            this.orgTotalAfterTax = 0
+    recalculateInvoiceTotal() {
+        this.orgTotal = Number(
+            this.inputedProductList.reduce((sum, item) => sum + Number(item.price || 0), 0).toFixed(2)
+        )
+        this.orgTotalAfterTax = Number(
+            this.inputedProductList.reduce((sum, item) => sum + Number(item.taxAmount || 0), 0).toFixed(2)
+        )
+
+        const disc = Math.max(Number(this.invoiceForm.discount) || 0, 0)
+        this.invoiceForm.totalAmount = this.orgTotal
+
+        if (this.invoiceForm.discountType === '%') {
+            this.invoiceForm.taxTotal = Number((this.orgTotalAfterTax * (1 - Math.min(disc, 100) / 100)).toFixed(2))
+        } else if (this.invoiceForm.discountType === '$') {
+            this.invoiceForm.taxTotal = Number(Math.max(this.orgTotalAfterTax - disc, 0).toFixed(2))
+        } else {
+            this.invoiceForm.taxTotal = this.orgTotalAfterTax
         }
+
+        this.recalculatePayment()
     }
 
     memberLists: any[] = []
     async findMmebers() {
-        this.memberLists = await postApiWithAuth('/member/member-list/list-member', { name: this.memberSearch })
+        const res = await postApiWithAuth('/member/member-list/list-member', { name: this.memberSearch })
+        this.memberLists = Array.isArray(res) ? res : []
     }
 
-    memberForm: MmeberForm  = {
+    memberForm: MmeberForm = {
         _id: '',
         memberCode: '',
         name: '',
@@ -243,49 +294,54 @@ export class SalePointComponent implements OnInit {
         email: ''
     }
 
-
     fillMemberInfo(data: any) {
         this.memberForm = data
         this.invoiceForm.memberId = data._id
     }
 
-    totalTypeChnage(event: any) {
-        if (event === '%') {
-            this.invoiceForm.totalAmount = parseFloat((this.orgTotal).toFixed(2))
-            this.invoiceForm.taxTotal = parseFloat((this.orgTotalAfterTax * (1 - this.invoiceForm.discount /100)).toFixed(2))
-        } else {
-            this.invoiceForm.totalAmount = parseFloat((this.orgTotal).toFixed(2))
-            this.invoiceForm.taxTotal = parseFloat((Number(this.orgTotalAfterTax) - Number(this.invoiceForm.discount)).toFixed(2))
-        }
-    }
-
-
     paymentForm: InvoicePaymentDto = {
         method: '',
         amount: 0,
-        balance: '',
-        findRedemption: ''
+        balance: 0,
+        findRedemption: '0.00'
     }
 
     addPaymentList() {
         const { method, amount } = this.paymentForm
-        const addToList = {
-            method,
-            amount,
-            paymentTime: new Date().toISOString()
+        const paid = Number(amount)
+        if (!method) {
+            this.message.warning('Please select a payment method')
+            return
+        }
+        if (!paid || paid <= 0) {
+            this.message.warning('Payment amount must be greater than 0')
+            return
         }
 
-        this.inputedPaymentList.push(addToList)
-        
-        this.paymentForm.findRedemption = (Number(amount) > this.invoiceForm.taxTotal ? Number(amount) - Number(this.invoiceForm.taxTotal) : 0).toFixed(2)
-        this.paymentForm.balance = (this.invoiceForm.taxTotal - amount).toFixed(2)
+        this.inputedPaymentList = [
+            ...this.inputedPaymentList,
+            {
+                method,
+                amount: Number(paid.toFixed(2)),
+                paymentTime: new Date().toISOString()
+            }
+        ]
+        this.paymentForm.amount = 0
+        this.recalculatePayment()
     }
 
     lastPaymentDialogOpen: boolean = false
 
     openPaymentDialg() {
-         this.invoiceForm.totalAmount = this.invoiceForm.totalAmount ? this.invoiceForm.totalAmount : this.orgTotalAfterTax
-        this.paymentForm.balance = (this.invoiceForm.taxTotal ? this.invoiceForm.taxTotal : this.orgTotalAfterTax).toFixed(2)
+        if (this.inputedProductList.length === 0) {
+            this.message.warning('Please add at least one product')
+            return
+        }
+        if (!this.invoiceForm.locationId) {
+            this.message.warning('Please select a location')
+            return
+        }
+        this.recalculateInvoiceTotal()
         this.lastPaymentDialogOpen = true
     }
 
@@ -293,43 +349,79 @@ export class SalePointComponent implements OnInit {
         this.lastPaymentDialogOpen = false
     }
 
-    removePayItem(index: number, amount: any) {
-        this.paymentForm.balance = this.paymentForm.balance + amount.amount
-        this.paymentForm.findRedemption = (Number(this.paymentForm.findRedemption) - Number(amount.amount)).toFixed(2)
-        this.inputedPaymentList.splice(index, 1)
+    private recalculatePayment() {
+        const due = Number(this.invoiceForm.taxTotal || this.orgTotalAfterTax || 0)
+        const totalPaid = this.inputedPaymentList.reduce(
+            (sum: number, item: any) => sum + Number(item.amount || 0),
+            0
+        )
+        const remaining = due - totalPaid
+        this.paymentForm.balance = Number(Math.max(remaining, 0).toFixed(2))
+        this.paymentForm.findRedemption = Math.max(-remaining, 0).toFixed(2)
+    }
+
+    removePayItem(index: number) {
+        this.inputedPaymentList = this.inputedPaymentList.filter((_, i) => i !== index)
+        this.recalculatePayment()
     }
 
     async submitPOSale() {
+        if (this.isSubmitting) return
+        if (this.inputedProductList.length === 0) {
+            this.message.warning('Please add at least one product')
+            return
+        }
+        if (!this.invoiceForm.locationId) {
+            this.message.warning('Please select a location')
+            return
+        }
+        if (this.paymentForm.balance > 0) {
+            this.message.warning(`Remaining balance: $${this.paymentForm.balance.toFixed(2)}`)
+            return
+        }
 
+        this.isSubmitting = true
         const finalDataSubmit = {
             ...this.invoiceForm,
-            discount: this.invoiceForm.discount ? (this.invoiceForm.discountType === '%' ? this.invoiceForm.discount / 100 : this.invoiceForm.discount) : 0,
+            discount: this.invoiceForm.discount
+                ? (this.invoiceForm.discountType === '%' ? this.invoiceForm.discount / 100 : this.invoiceForm.discount)
+                : 0,
             invoiceItems: this.inputedProductList,
             invoicePayments: this.inputedPaymentList
         }
 
         const res = await postApiWithAuth('/invoice/create', finalDataSubmit)
-        if (res) {
+        if (res?._id) {
             this.message.success('Invoice created successfully!')
-            timer(2500).subscribe(() => {
-                this.routeTo.navigate(['/invoice-detail'], { queryParams: { id: res._id}})
-            })
+            this.lastPaymentDialogOpen = false
+            timer(2500)
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(() => {
+                    this.routeTo.navigate(['/invoice-detail'], { queryParams: { id: res._id } })
+                })
         } else {
-            this.message.error(res.msg)
+            this.isSubmitting = false
+            this.message.error(res?.error || res?.message || res?.msg || 'Failed to create invoice')
         }
     }
 
     async findTaxInfoForSalePoint() {
+        if (!this.taxInfoFilter.taxType || !this.taxInfoFilter.countryCode) return
         const res = await postApiWithAuth('/base/tax-information/sales-point', this.taxInfoFilter)
-        this.enterProductForm.taxRate = res.taxRate
-        this.enterProductForm.taxRateDisplay = res.taxRate * 100
-        this.enterProductForm.taxCode = res.taxCode
-        this.enterProductForm.taxType = res.taxType
+        if (!res || res.error) return
+
+        const taxRate = Number(res.taxRate) || 0
+        this.enterProductForm.taxRate = taxRate
+        this.enterProductForm.taxRateDisplay = Number((taxRate * 100).toFixed(2))
+        this.enterProductForm.taxCode = res.taxCode || ''
+        this.enterProductForm.taxType = res.taxType || ''
+        this.recalculateEnterProduct()
     }
+
     // Location data
     placeTotal: number = 0
-    places: any = []
-    placeOptions: ListOption[] = [];
+    places: any[] = []
+    placeOptions: ListOption[] = []
     placeSearchForm: any = {
         placeCode: '',
         placeName: '',
@@ -341,25 +433,23 @@ export class SalePointComponent implements OnInit {
         body: Record<string, unknown>,
     ): Promise<ListOption[]> => {
         const payload = {
-          ...this.placeSearchForm,
-          ...body,
+            ...this.placeSearchForm,
+            ...body,
         }
-    
-        try {
-            const res = await postApiWithAuth(url, payload);
-        
-            this.places = res ?? [];
-            this.placeTotal = res.length ?? 0;
-        
-            this.placeOptions = this.places.map((a: any) => ({
-                value: a._id,
-                label: `${a.placeCode} - ${a.placeName}`,
-            }))
-    
-            return this.placeOptions
-        } catch (error) {
-            this.message.error('API request failed')
-            throw error
+
+        const res = await postApiWithAuth(url, payload)
+        if (!Array.isArray(res)) {
+            this.message.error(res?.error || 'API request failed')
+            return []
         }
+
+        this.places = res
+        this.placeTotal = res.length
+        this.placeOptions = this.places.map((a: any) => ({
+            value: a._id,
+            label: `${a.placeCode} - ${a.placeName}`,
+        }))
+
+        return this.placeOptions
     }
 }
