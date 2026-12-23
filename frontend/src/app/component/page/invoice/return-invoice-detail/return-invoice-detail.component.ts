@@ -45,10 +45,10 @@ export class ReturnInvoiceDetailComponent implements OnInit {
             const answer = findMenuItem(data, 'Create Return', 'create-return-invoice')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                      // keep default value
                 }
          })

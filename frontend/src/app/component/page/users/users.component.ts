@@ -12,7 +12,7 @@ import { UserForm } from './interface'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { NzPaginationModule } from 'ng-zorro-antd/pagination'
 import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload'
-import { imgToBase64, uploadImgToBase64 } from '../../../../tool/imageUpload'
+import { uploadImgToBase64 } from '../../../../tool/imageUpload'
 import { Observable, Observer, Subscription } from 'rxjs'
 import { NzSelectModule } from 'ng-zorro-antd/select'
 import { findMenuItem } from '../../tool-function'
@@ -54,9 +54,9 @@ export class UsersComponent {
             const answer = findMenuItem(data, 'User', 'users')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false
                  // keep default value
             }
         })

@@ -10,7 +10,7 @@ import { postApiWithAuth } from '../../../../tool/httpRequest-auth'
 import { NzIconModule } from 'ng-zorro-antd/icon'
 import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload'
 import { Observable, Observer } from 'rxjs'
-import { getBase64, uploadImgToBase64 } from '../../../../tool/imageUpload'
+import { uploadImgToBase64 } from '../../../../tool/imageUpload'
 import { NzTableModule } from 'ng-zorro-antd/table'
 import moment from 'moment'
 @Component({
