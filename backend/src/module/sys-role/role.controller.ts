@@ -131,7 +131,21 @@ export class SysRoleController {
     @ApiBody({ type: ListPermissionBody })
     @ApiResponse({ status: 200,  type: SysRoleBodyWithMenu })
     @Post('list-permission')
-    async listPermission(@Body() req: { roleIds: any }) {
-        return this.sysRoleService.loadRoleWithMenu(req.roleIds)
+    async listPermission(@Body() req: { roleIds: string[] }, @Req() { user }: { user: JwtPayload }) {
+        if (!Array.isArray(req?.roleIds)) {
+            throw new HttpException({ error: 'This is not true role ids array data!'}, HttpStatus.BAD_REQUEST)
+        }
+        if (!Array.isArray(user?.roles)) {
+            throw new HttpException({ error: 'This is not true user role  array data!'}, HttpStatus.BAD_REQUEST)
+        }
+        if (user?.superAdmin === true) {
+            return this.sysRoleService.loadRoleWithMenu(req.roleIds)
+        } else {
+            if (req?.roleIds.every(roleId => user?.roles?.includes(roleId))) {
+                return this.sysRoleService.loadRoleWithMenu(req.roleIds)
+            } else {
+                throw new HttpException({ error: 'Access denied' }, HttpStatus.FORBIDDEN)
+            }
+        }
     }
 }
