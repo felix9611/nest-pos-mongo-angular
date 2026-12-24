@@ -208,26 +208,26 @@ export class TaxInformationService {
             ...nameCode? {
                 $or: [
                     {
-                        nationCode: { $regex: name, $options: 'i' }
+                        nationCode: { $regex: nameCode, $options: 'i' }
                     },
                     {
-                        nationName: { $regex: name, $options: 'i' }
+                        nationName: { $regex: nameCode, $options: 'i' }
                     },
                     {
-                        countryCode: { $regex: name, $options: 'i' }
+                        countryCode: { $regex: nameCode, $options: 'i' }
                     },
                     {
-                        countryName: { $regex: name, $options: 'i' }
+                        countryName: { $regex: nameCode, $options: 'i' }
                     }
                 ]
             } : {},
             ...tax ? {
                 $or: [
                     {
-                        taxCode: { $regex: name, $options: 'i' }        
+                        taxCode: { $regex: tax, $options: 'i' }        
                     },
                     {
-                        taxName: { $regex: name, $options: 'i' }
+                        taxName: { $regex: tax, $options: 'i' }
                     }
                 ]
             } : {},
@@ -313,10 +313,10 @@ export class TaxInformationService {
                 if (importRate.includes('%')) {
                     importRate = Number(importRate.replace('%', '')) / 100
                 } else {
-                    importRate = Number(taxRate) / 100
+                    importRate = Number(importRate) / 100
                 }
             } else {
-                importRate = Number(taxRate)
+                importRate = Number(importRate)
             }
 
             const checkData = await this.findCheckData(taxCode, taxName, nationCode, nationName, countryCode, countryName)
