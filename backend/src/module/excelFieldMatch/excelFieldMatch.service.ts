@@ -172,17 +172,17 @@ export class ExcelFieldMatchService {
 
         const filters = {
             ... name ? { $or: [
-                { funcationCode: { $regex: name, $options: 'i'} },
-                { funcationName: { $regex: name, $options: 'i'} }
+                { functionCode: { $regex: name, $options: 'i'} },
+                { functionName: { $regex: name, $options: 'i'} }
             ] } : {},
-            ...type ? { funcationType: type } : {},
+            ...type ? { functionType: type } : {},
             status: 1
         }
 
         const lists = await this.excelFieldMatchModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-        const total = await this.excelFieldMatchModel.countDocuments().exec()
+        const total = await this.excelFieldMatchModel.find(filters).countDocuments().exec()
     
         return {
             total,
