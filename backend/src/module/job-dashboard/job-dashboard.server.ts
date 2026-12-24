@@ -17,7 +17,7 @@ export class JobDashboardService {
 
         let userFilter: any = {}
 
-        if (!user.superAdmin || !user.manager) {
+        if (!user.superAdmin && !user.manager) {
             userFilter = {
                 ...userFilter,
                 $or: [
@@ -28,11 +28,19 @@ export class JobDashboardService {
             }
         }
 
-        const toDoList = await this.getJobDashboardListQuery(req, 1, userFilter)
-        const inProgressList = await this.getJobDashboardListQuery(req, 2, userFilter)
-        const pendingReviewList = await this.getJobDashboardListQuery(req, 3, userFilter)
-        const inReviewList = await this.getJobDashboardListQuery(req, 4, userFilter)
-        const completedList = await this.getJobDashboardListQuery(req, 5, userFilter)
+        const [
+            toDoList,
+            inProgressList,
+            pendingReviewList,
+            inReviewList,
+            completedList
+        ] = await Promise.all([
+            this.getJobDashboardListQuery(req, 1, userFilter),
+            this.getJobDashboardListQuery(req, 2, userFilter),
+            this.getJobDashboardListQuery(req, 3, userFilter),
+            this.getJobDashboardListQuery(req, 4, userFilter),
+            this.getJobDashboardListQuery(req, 5, userFilter)
+        ])
 
         return {
             toDoList: toDoList || [],
@@ -415,7 +423,8 @@ export class JobDashboardService {
                     _id: 1,
                     title: 1,
                     number: 1,
-                    status: 1
+                    status: 1,
+                    sortOrder: 1
                 }
             },
             { $sort: { sortOrder: 1 } },
