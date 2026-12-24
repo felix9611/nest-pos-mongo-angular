@@ -208,7 +208,7 @@ export class DepartmentService {
             const lists = await this.departmentModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-            const total = await this.departmentModel.find(filters).countDocuments().exec()
+            const total = await this.departmentModel.countDocuments(filters).exec()
     
             return {
                 total,

@@ -289,7 +289,7 @@ export class SysUserService {
     ])
     .exec()
 
-    const total = await this.sysUserModel.find(filters).countDocuments().exec()
+    const total = await this.sysUserModel.countDocuments(filters).exec()
 
     return {
       total,

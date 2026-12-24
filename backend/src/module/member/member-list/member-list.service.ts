@@ -259,7 +259,7 @@ export class MemberService {
         const lists = await this.memberModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-        const total = await this.memberModel.find(filters).countDocuments().exec()
+        const total = await this.memberModel.countDocuments(filters).exec()
     
         return {
             total,

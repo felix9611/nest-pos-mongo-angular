@@ -209,7 +209,7 @@ export class ProductTypeService {
         const lists = await this.productTypeModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-        const total = await this.productTypeModel.countDocuments().exec()
+        const total = await this.productTypeModel.countDocuments(filters).exec()
     
         return {
             total,
