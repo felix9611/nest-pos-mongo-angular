@@ -10,7 +10,7 @@ export class ReturnInvoice extends BaseSchema {
     invoiceNumber!: string
 
     @Prop({ type: SchemaTypes.Date, required: true })
-    returnDate!: string
+    returnDate!: Date
 
     @Prop({ type: SchemaTypes.String, required: true })
     returnReason!: string
@@ -19,7 +19,7 @@ export class ReturnInvoice extends BaseSchema {
     returnLocationId!: Types.ObjectId
 
     @Prop({ type: SchemaTypes.String, required: true })
-    returnCaseNumber!: Types.ObjectId
+    returnCaseNumber!: string
 
     @Prop({ type: SchemaTypes.String })
     returnDatail?: string
