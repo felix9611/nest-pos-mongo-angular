@@ -38,10 +38,10 @@ export class AuthController {
   async getUserProfile(@Req() req: any) {
     return await this.userService.findOneUser(req.user.username)
   }
-
+  /*
   @Public()
   @Post('api/login')
   async apiGetToken(@Body() req: ApiKeyLoginBody){
     return await this.authService.apiLogin(req)
-  }
+  }*/
 }
