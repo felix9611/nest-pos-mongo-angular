@@ -206,7 +206,7 @@ export class ProductService {
         } else {
             const res = await this.productModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -217,7 +217,7 @@ export class ProductService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
@@ -451,7 +451,7 @@ export class ProductService {
         if (check) {
             const res = await this.productFileModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
     
             if (res) {
@@ -462,7 +462,7 @@ export class ProductService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()

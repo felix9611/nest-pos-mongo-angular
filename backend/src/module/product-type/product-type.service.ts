@@ -130,7 +130,7 @@ export class ProductTypeService {
         } else {
             const res = await this.productTypeModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -141,7 +141,7 @@ export class ProductTypeService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()

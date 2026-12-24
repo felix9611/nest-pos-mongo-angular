@@ -195,7 +195,7 @@ export class MemberService {
         } else {
             const res = await this.memberModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -206,7 +206,7 @@ export class MemberService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()

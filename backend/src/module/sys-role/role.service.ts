@@ -159,7 +159,7 @@ export class SysRoleService {
         } else {
             const res = await this.sysRoleModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -170,7 +170,7 @@ export class SysRoleService {
                     actionData: {
                         _id,
                         status: 0,
-                    updateAt: new Date()
+                    updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()

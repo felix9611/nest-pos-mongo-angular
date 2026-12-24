@@ -146,7 +146,7 @@ export class TaxInformationService {
         } else {
             const res = await this.taxInformationModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.acknowledged === true) {
@@ -157,7 +157,7 @@ export class TaxInformationService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
