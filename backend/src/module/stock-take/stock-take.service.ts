@@ -314,7 +314,7 @@ export class StockTakeService {
             { $limit: limit },
         ]).exec()
     
-        const total = await this.stockTakeItemModel.countDocuments(finalFilter).exec()
+        const total = await this.stockTakeModel.countDocuments(finalFilter).exec()
         
         return {
             total,
