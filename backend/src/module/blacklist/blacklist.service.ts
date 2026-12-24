@@ -61,7 +61,7 @@ export class BlacklsitService {
                 networkProvider,
                 status: 1,
                 createdAt: new Date(),
-                updatadAt: new Date()
+                updatedAt: new Date()
             }
 
             const created = new this.blackListModel(finalData)
