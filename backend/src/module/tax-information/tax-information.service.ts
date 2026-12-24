@@ -291,7 +291,11 @@ export class TaxInformationService {
     }
 
     async findTaxInfoForSalePoint(req: TaxInfoForSalePoint) {
-        return this.taxInformationModel.findOne(req).exec()
+        return this.taxInformationModel.findOne({ 
+            taxType: req.taxType, 
+            countryCode: req.countryCode , 
+            status: 1 
+        }).exec()
     }
 
     async importData(importData: TaxInformationImportDto[]) {
