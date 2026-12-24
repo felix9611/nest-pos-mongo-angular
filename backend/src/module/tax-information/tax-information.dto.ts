@@ -20,7 +20,7 @@ export interface UpdateDtoTaxInformation extends TaxInformationCreateDto{
 }
 
 export interface TaxInformationListSearchDto {
-    nameCode?: string,
+    nameCode: string,
     tax: string,
     page: number,
     limit: number
