@@ -40,7 +40,7 @@ export class SysUserController {
     @Post('user-self/update-password')
     async updatePasswordByUserSelf(@Body() updatePw: { password: string }, @Req() { user }: { user: JwtPayload }) {
         if (user.username) {
-            const username = typeof user.username === 'string' ? user.username.trim() : ''
+            const username = typeof user?.username === 'string' ? user.username.trim() : ''
             const password = typeof updatePw?.password === 'string' ? updatePw.password : ''
 
             if (!username || password.length < 8) {

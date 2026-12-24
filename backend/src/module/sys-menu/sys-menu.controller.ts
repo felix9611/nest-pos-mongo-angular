@@ -74,8 +74,12 @@ export class SysMenuController {
     @ApiOperation({ summary: 'All menu items' })
     @ApiResponse({ description: 'If successful', status: 201, type: SysMenuBody, isArray: true })
     @Get('all-menu')
-    async getTreeMenu() {
-        return this.menuService.getAllMenu()
+    async getTreeMenu(@Req() { user }: { user: JwtPayload }) {
+        if (user?.superAdmin) {
+            return this.menuService.getAllMenu()
+        } else {
+            throw new HttpException({ message: 'Access denied' }, HttpStatus.FORBIDDEN)
+        }
     }
 
     @ApiOperation({ summary: 'List tree menu' })
