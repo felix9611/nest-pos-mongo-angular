@@ -76,10 +76,20 @@ export class SysUserService {
         msg: 'This user has been invalidated! Please contact admin!'
       }
     } else {
-      const res = await this.sysUserModel.updateOne({ _id: userData._id, status: 1 }, {
-        ...userData,
-        updatedAt: new Date()
-      }).exec()
+      const res = await this.sysUserModel.updateOne(
+        { _id: userData._id, status: 1 }, 
+        {
+          username: userData?.username,
+          email: userData?.email,
+          superAdmin: userData?.superAdmin,
+          manager: userData?.manager,
+          avatarBase64: userData?.avatarBase64,
+          roles: userData?.roles,
+          deptIds: userData?.deptIds,
+          placeIds: userData?.placeIds,
+          updatedAt: new Date()
+        }
+      ).exec()
       
       if (!res) throw new HttpException({ message: 'Access denied' }, HttpStatus.BAD_REQUEST)
       return res
@@ -174,7 +184,8 @@ export class SysUserService {
     const answer = await this.sysUserModel.aggregate([
       {
         $match: {
-          username
+          username,
+          status: 1
         }
       },
       {
@@ -212,7 +223,9 @@ export class SysUserService {
 
     const loginRecords = await this.loginRecordModel.find({ username }).sort({ loginTime: -1 }).limit(15).exec()
   
+    
     const finalUserData = answer[0]
+    if (!finalUserData) return null
     delete finalUserData.password
 
     return {
