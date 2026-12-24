@@ -20,17 +20,16 @@ export class InvoiceQueryService {
 
         return {
             ...salesDateRange && salesDateRange.length > 0 ? { 
-                'invoice.createdAt': { $gte: new Date(salesDateRange[0]), $lte: new Date(salesDateRange[1]) }
-            } : {},
+                'invoice.createdAt': { $gte: new Date(salesDateRange[0]), $lte: new Date(salesDateRange[1])}
+            } : {'invoice.createdAt': { $ne: null }},
             ...typeIds && typeIds.length > 0 ? { 'product.typeId': { $in: typeIds } } : {},
             ...placeIds && placeIds.length > 0 ? { 'invoice.locationId': { $in: placeIds } } : {},
             ...deptIds && deptIds.length > 0 ? { 'product.deptId': { $in: deptIds } } : {},
             ...productCode ? { 'product.productCode': { $regex: productCode, $options: 'i' } } : {},
             ...productName ? { 'product.productName': { $regex: productName, $options: 'i' } } : {},
-            'invoice.createdAt': { $ne: null }
+            'invoice.status': 1
         }
     }
-
 
     getDeptSet() {
         return {
