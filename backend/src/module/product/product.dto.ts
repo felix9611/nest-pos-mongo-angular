@@ -65,8 +65,8 @@ export interface StockMoveProductLocationDto {
 export interface ListProductLocationtRequestDto {
     page: number
     limit: number
-    locationIds?: string[]
-    assetCode?: string
+    locationIds: string[]
+    productCode: string
 }
 
 export interface ProductFileDto {
