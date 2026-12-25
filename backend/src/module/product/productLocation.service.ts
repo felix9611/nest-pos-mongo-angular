@@ -54,7 +54,7 @@ export class ProductLocationService {
             return { error: 'Quantity must be greater than 0!' }
         }
 
-        if (!Number.isFinite(numCost) || numCost <= 0) {
+        if (!Number.isFinite(numCost) || numCost < 0) {
             return { error: 'Total costs must be greater than 0!' }
         }
 
@@ -151,7 +151,15 @@ export class ProductLocationService {
                     createdAt: new Date()
                 })
 
-                return await this.productLocationModel.updateOne({ _id: toData._id }, updateData)
+                const addRes = await this.productLocationModel.updateOne(
+                    { _id: toData._id },
+                    { $inc: { qty: numQty, totalCost: numCost, totalPrice: numPrice } }
+                )
+                if (addRes.modifiedCount === 0) {
+                    return { error: 'Same error on this location, please try again!' }
+                }
+
+                return addRes
         } else {
             const createData = {
                 productId: checkProduct._id,
@@ -191,7 +199,7 @@ export class ProductLocationService {
             return { error: 'Quantity must be greater than 0!' }
         }
 
-        if (!Number.isFinite(numCost) || numCost <= 0) {
+        if (!Number.isFinite(numCost) || numCost < 0) {
             return { error: 'Total costs must be greater than 0!' }
         }
 
@@ -263,7 +271,7 @@ export class ProductLocationService {
                 return { error: 'Insufficient stock in the original location!' }
             }
 
-
+            return deductRes
         } else {
             return {
                 error: 'No any product data record!'
@@ -290,7 +298,7 @@ export class ProductLocationService {
             return { error: 'Quantity must be greater than 0!' }
         }
 
-        if (!Number.isFinite(numCost) || numCost <= 0) {
+        if (!Number.isFinite(numCost) || numCost < 0) {
             return { error: 'Total costs must be greater than 0!' }
         }
 
