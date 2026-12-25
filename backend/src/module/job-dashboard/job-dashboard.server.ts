@@ -21,7 +21,7 @@ export class JobDashboardService {
             userFilter = {
                 ...userFilter,
                 $or: [
-                    { userIds: { $in: [user.sub] } },
+                    { userIds: { $in: [new Types.ObjectId(user.sub)] } },
                     { createdBy: user.username }
                 ],
                 jobValid: true,
