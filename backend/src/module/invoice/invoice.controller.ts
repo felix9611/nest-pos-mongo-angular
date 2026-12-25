@@ -45,10 +45,13 @@ export class InvoiceController {
     @Get('one/:id')
     async getOneById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         const data = await this.invoiceService.getOneById(id)
+        if (!data) {
+            throw new HttpException({ message: 'The data have issue or not found, please contact admin!' }, HttpStatus.BAD_REQUEST)
+        }
         if (user.superAdmin === true) {
             return data
         } else {
-            if (!user.placeIds.includes(data.locationId)) {
+            if (!user.placeIds.includes(String(data.locationId))) {
                 throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
             } else {
                 return data
@@ -73,11 +76,16 @@ export class InvoiceController {
         if (user.superAdmin === true) {
             return this.invoiceService.listWithFilter(req)
         } else {
-            if ((req.locationIds ?? []).some(locationId => !user.placeIds.includes(locationId))) {
+            if (!user.placeIds?.length) {
                 throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
-            } else {
-                return this.invoiceService.listWithFilter(req)
             }
+            if (!req.locationIds?.length) {
+                req.locationIds = user.placeIds
+            }
+            if (req.locationIds.some(locationId => !user.placeIds.includes(locationId))) {
+                throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
+            }
+            return this.invoiceService.listWithFilter(req)
         }
     }
 
@@ -89,11 +97,16 @@ export class InvoiceController {
         if (user.superAdmin === true) {
             return this.invoiceService.listPage(req)
         } else {
-            if ((req.locationIds ?? []).some(locationId => !user.placeIds.includes(locationId))) {
+            if (!user.placeIds?.length) {
                 throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
-            } else {
-                return this.invoiceService.listPage(req)
             }
+            if (!req.locationIds?.length) {
+                req.locationIds = user.placeIds
+            }
+            if (req.locationIds.some(locationId => !user.placeIds.includes(locationId))) {
+                throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
+            }
+            return this.invoiceService.listPage(req)
         }
     }
 
