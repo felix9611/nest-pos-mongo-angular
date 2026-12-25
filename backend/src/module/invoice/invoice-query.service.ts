@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Invoice } from './invoice.schema'
-import { Model } from 'mongoose'
+import { Model, Types } from 'mongoose'
 import { InvoiceItem } from './invoice-item.schema'
 import { InvoicePayment } from './invoice-payment.schema'
 import { DashboardReqDto, DashboardReqFilterDto, FinalQuery } from './invoice.dto'
-import { groupBy } from 'rxjs'
 
 @Injectable()
 export class InvoiceQueryService {
@@ -23,7 +22,7 @@ export class InvoiceQueryService {
                 'invoice.createdAt': { $gte: new Date(salesDateRange[0]), $lte: new Date(salesDateRange[1])}
             } : {'invoice.createdAt': { $ne: null }},
             ...typeIds && typeIds.length > 0 ? { 'product.typeId': { $in: typeIds } } : {},
-            ...placeIds && placeIds.length > 0 ? { 'invoice.locationId': { $in: placeIds } } : {},
+            ...placeIds && placeIds.length > 0 ? { 'invoice.locationId': { $in: placeIds.map(id => new Types.ObjectId(id)) } } : {},
             ...deptIds && deptIds.length > 0 ? { 'product.deptId': { $in: deptIds } } : {},
             ...productCode ? { 'product.productCode': { $regex: productCode, $options: 'i' } } : {},
             ...productName ? { 'product.productName': { $regex: productName, $options: 'i' } } : {},
