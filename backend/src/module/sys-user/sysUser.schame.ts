@@ -23,10 +23,10 @@ export class SysUser extends BaseSchema {
     @Prop({ type: SchemaTypes.Boolean, required: true })
     manager?: boolean
 
-    @Prop({ type: Types.ObjectId, required: true, ref: 'Department' })
+    @Prop({ type: [Types.ObjectId], required: true, ref: 'Department' })
     deptIds!: Types.ObjectId[]
 
-    @Prop({ type: Types.ObjectId, required: true, ref: 'Department' })
+    @Prop({ type: [Types.ObjectId], required: true, ref: 'Department' })
     placeIds!: Types.ObjectId[]
 
     @Prop({ type: SchemaTypes.String })
