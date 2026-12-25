@@ -18,14 +18,13 @@ export class StockTakeController {
     @Get('one/:id')
     async getOneById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         const data = await this.stockTakeService.getOneStockTake(id)
-        if (user.superAdmin === true) {
+        if (!data || 'error' in data) {
             return data
-        } else {
-            if (!data.actionPlaceId || !user.placeIds.includes(String(data.actionPlaceId))) {
-                throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
-            }
-            if (!data || 'error' in data) return data
         }
+        if (!data.actionPlaceId || !user.placeIds.includes(String(data.actionPlaceId))) {
+            throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
+        }
+        return data
     }
 
     @ApiOperation({ summary: 'Create Stock Take Form' })

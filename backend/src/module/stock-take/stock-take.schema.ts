@@ -11,7 +11,7 @@ export class StockTake {
     actionName!: string
 
     @Prop({ type: Types.ObjectId, required: true, ref: 'Location' })
-    actionPlaceId!: string 
+    actionPlaceId!: Types.ObjectId 
 
     @Prop({ type: SchemaTypes.String })
     remark?: string
