@@ -21,11 +21,10 @@ export class StockTakeController {
         if (user.superAdmin === true) {
             return data
         } else {
-            if (!data.actionPlaceId || !user.placeIds.includes(data.actionPlaceId)) {
+            if (!data.actionPlaceId || !user.placeIds.includes(String(data.actionPlaceId))) {
                 throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
-            } else {
-                return data
             }
+            if (!data || 'error' in data) return data
         }
     }
 
