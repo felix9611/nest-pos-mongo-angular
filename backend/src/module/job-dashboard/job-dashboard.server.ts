@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { JobDashboard } from './job-dashboard.schema'
 import { InjectModel } from '@nestjs/mongoose'
 import { ActionRecordService } from '../action-record/actionRecord.service'
-import { Model } from 'mongoose'
+import { Model, Types } from 'mongoose'
 import { ListJobDashboardRequestDto, UpdateJobDashboardStatusDto } from './job-dashboard.dto'
 import { JwtPayload } from '../auth/auth.dto'
 
@@ -17,22 +17,30 @@ export class JobDashboardService {
 
         let userFilter: any = {}
 
-        if (!user.superAdmin || !user.manager) {
+        if (!user.superAdmin && !user.manager) {
             userFilter = {
                 ...userFilter,
                 $or: [
-                    { userIds: { $in: [user.sub] } },
+                    { userIds: { $in: [new Types.ObjectId(user.sub)] } },
                     { createdBy: user.username }
                 ],
                 jobValid: true,
             }
         }
 
-        const toDoList = await this.getJobDashboardListQuery(req, 1, userFilter)
-        const inProgressList = await this.getJobDashboardListQuery(req, 2, userFilter)
-        const pendingReviewList = await this.getJobDashboardListQuery(req, 3, userFilter)
-        const inReviewList = await this.getJobDashboardListQuery(req, 4, userFilter)
-        const completedList = await this.getJobDashboardListQuery(req, 5, userFilter)
+        const [
+            toDoList,
+            inProgressList,
+            pendingReviewList,
+            inReviewList,
+            completedList
+        ] = await Promise.all([
+            this.getJobDashboardListQuery(req, 1, userFilter),
+            this.getJobDashboardListQuery(req, 2, userFilter),
+            this.getJobDashboardListQuery(req, 3, userFilter),
+            this.getJobDashboardListQuery(req, 4, userFilter),
+            this.getJobDashboardListQuery(req, 5, userFilter)
+        ])
 
         return {
             toDoList: toDoList || [],
@@ -401,7 +409,7 @@ export class JobDashboardService {
         
         const filter = {
             ...(!(user.superAdmin || user.manager) ? 
-                { userIds: { $in: [user.sub] }, status: { $lt: 3 } }: { status: { $lt: 5 } }
+                { userIds: { $in: [new Types.ObjectId(user.sub)] }, status: { $lt: 3 } }: { status: { $lt: 5 } }
             ),
             jobValid: true
         }
@@ -415,7 +423,8 @@ export class JobDashboardService {
                     _id: 1,
                     title: 1,
                     number: 1,
-                    status: 1
+                    status: 1,
+                    sortOrder: 1
                 }
             },
             { $sort: { sortOrder: 1 } },

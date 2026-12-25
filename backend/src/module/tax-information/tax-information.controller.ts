@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { TaxInformationService } from './tax-information.service'
 import { UpdateDtoTaxInformation, TaxInformationListSearchDto, TaxInformationImportDto, TaxInformationBody, TaxInformationCreateBody, TaxInformationUpdateBody, TaxInformationListQuery, TaxInformationListQueryRes, TaxInfoForSalePoint } from './tax-information.dto'
-import { AuthGuard } from '../auth/AuthGuard'
 import { ReturnMsg } from 'src/tool/open-api-body'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { TaxInformation } from './tax-information.schame'
@@ -16,7 +15,6 @@ export class TaxInformationController {
   @ApiResponse({ description: 'If save successful', status: 201, type: TaxInformationBody })
   @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
   @Post('create')
-  @UseGuards(AuthGuard)
   async create(@Body() createData: UpdateDtoTaxInformation, @Req() { user }: { user: JwtPayload }) {
     if (user.superAdmin === true) {
       return this.taxInformationService.create(createData)
@@ -29,7 +27,6 @@ export class TaxInformationController {
   @ApiBody({ type: TaxInformationUpdateBody })
   @ApiResponse({ description: 'Return message only', status: 200, type: ReturnMsg })
   @Post('update')
-  @UseGuards(AuthGuard)
   async update(@Body() createData: UpdateDtoTaxInformation, @Req() { user }: { user: JwtPayload }) {
     if (user.superAdmin === true) {
       return this.taxInformationService.update(createData)
@@ -48,7 +45,6 @@ export class TaxInformationController {
   @ApiOperation({ summary: 'Get all Tax Informatio' })
   @ApiResponse({ description: 'If save successful', status: 201, type: TaxInformationBody, isArray: true })
   @Get('getAll')
-  @UseGuards(AuthGuard)
   async getAll() {
     return this.taxInformationService.findAll()
   }
@@ -57,7 +53,6 @@ export class TaxInformationController {
   @ApiBody({ type: TaxInformationListQuery })
   @ApiResponse({ description: 'If successful', status: 201, type: TaxInformationListQueryRes })
   @Post('list')
-  @UseGuards(AuthGuard)
   async listAndPage(@Body() req: TaxInformationListSearchDto) {
     return this.taxInformationService.listPage(req)
   }
@@ -66,7 +61,6 @@ export class TaxInformationController {
   @ApiBody({ type: TaxInformationListQuery })
   @ApiResponse({ description: 'If successful', status: 201, type: [TaxInformation] })
   @Post('filter/list')
-  @UseGuards(AuthGuard)
   async listTaxInfoBySearchWithoutPage(@Body() req: TaxInformationListSearchDto) {
     return this.taxInformationService.listWithFilter(req)
   }
@@ -74,7 +68,6 @@ export class TaxInformationController {
   @ApiOperation({ summary: 'Void one by ID' })
   @ApiResponse({ description: 'Return message only', status: 200, type: ReturnMsg })
   @Get('remove/:id')
-  @UseGuards(AuthGuard)
   async remove(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
     if (user.superAdmin === true) {
       return this.taxInformationService.voidOne(id)
@@ -88,7 +81,6 @@ export class TaxInformationController {
   @ApiResponse({ description: 'If save successful', status: 201, type: TaxInformationBody, isArray: true })
   @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
   @Post('batch-create')
-  @UseGuards(AuthGuard)
   async importData(@Body() importData: TaxInformationImportDto[], @Req() { user }: { user: JwtPayload }) {
     if (user.superAdmin === true) {
       return this.taxInformationService.importData(importData)
@@ -101,7 +93,6 @@ export class TaxInformationController {
   @ApiResponse({ description: 'If save successful', status: 201, type: TaxInformationBody, isArray: true })
   @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
   @Post('sales-point')
-  @UseGuards(AuthGuard)
   async findTaxInfoForSalePoint(@Body() req: TaxInfoForSalePoint) {
     return this.taxInformationService.findTaxInfoForSalePoint(req)
   }

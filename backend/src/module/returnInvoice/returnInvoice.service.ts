@@ -83,7 +83,7 @@ export class ReturnInvoiceService {
     async create(createData: UpdateReturnInvoiceDto) {
         const { returnItems, _id, returnInvoiceNo, returnLocationId, ..._rest } = createData
 
-        const invoiceData = await this.invoiceModel.findOne({ number: returnInvoiceNo }).exec()
+        const invoiceData = await this.invoiceModel.findOne({ number: returnInvoiceNo, status: 1 }).exec()
 
         if (!invoiceData) {
             return {
@@ -140,7 +140,7 @@ export class ReturnInvoiceService {
         const filter = {
             ...caseNumber && caseNumber !== ''? { returnCaseNumber: { $regex: caseNumber, $options: 'i' } } : {},
             ...invoiceNumber && invoiceNumber !== ''? { invoiceNumber: { $regex: invoiceNumber, $options: 'i' } } : {},
-            ...dateRange && dateRange.length !== 0 ? { returnDate: { $gte: dateRange[0], $lte: dateRange[1] } } : {}
+            ...dateRange && dateRange.length !== 0 ? { returnDate: { $gte: new Date(dateRange[0]), $lte: new Date(dateRange[1]) } } : {}
         }
 
         const lists = await this.returnInvoiceModel.aggregate([
@@ -174,7 +174,7 @@ export class ReturnInvoiceService {
             return {
                 ...item,
                 refund: item.refund ? 'Yes' : 'No',
-                returnToVendor: item.refund ? 'Yes' : 'No',
+                returnToVendor: item.returnToVendor ? 'Yes' : 'No',
                 taxRefNo: item.invoice?.taxRefNo ?? '',
                 paidAmount: item.invoice?.totalAmount ?? 0,
                 paidAmountWithTax: item.invoice?.taxTotal ?? 0,
@@ -196,7 +196,7 @@ export class ReturnInvoiceService {
         const filter = {
             ...caseNumber && caseNumber !== ''? { returnCaseNumber: { $regex: caseNumber, $options: 'i' } } : {},
             ...invoiceNumber && invoiceNumber !== ''? { invoiceNumber: { $regex: invoiceNumber, $options: 'i' } } : {},
-            ...dateRange && dateRange.length > 0 ? { returnDate: { $gte: dateRange[0], $lte: dateRange[1] } } : {}
+            ...dateRange && dateRange.length > 0 ? { returnDate: { $gte: new Date(dateRange[0]), $lte: new Date(dateRange[1]) } } : {}
         }
 
         const total = await this.returnInvoiceModel.countDocuments(filter).exec()

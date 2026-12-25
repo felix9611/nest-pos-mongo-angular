@@ -8,7 +8,7 @@ export type InvoiceDocument = HydratedDocument<Invoice>
   strict: 'throw'
 })
 export class Invoice extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     number!: string
 
     @Prop({ type: Types.ObjectId, required: true })

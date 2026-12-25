@@ -45,11 +45,9 @@ export class SysMenuService {
       })
 
       return {
-          error: 'This System Menu already exist!'
+        error: 'This System Menu already exist!'
       }
     } else {
-
-
       const finalData = {
         ..._data,
         name,
@@ -88,7 +86,7 @@ export class SysMenuService {
       })
 
       return {
-          error: 'This System Menu has been voided! Please contact admin!'
+        error: 'This System Menu has been voided! Please contact admin!'
       }
     } else {
       const finalData = {
@@ -143,7 +141,7 @@ export class SysMenuService {
     } else {
         const res = await this.sysMenuModel.updateOne({ _id}, {
             status: 0,
-            updateAt: new Date()
+            updatedAt: new Date()
         }).exec()
     
         if (res.modifiedCount === 1) {
@@ -154,7 +152,7 @@ export class SysMenuService {
                 actionData: {
                     _id,
                     status: 0,
-                    updateAt: new Date()
+                    updatedAt: new Date()
                 },
                 actionSuccess: 'Success',
                 createdAt: new Date()

@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common'
 import { ActionRecordService } from '../action-record/actionRecord.service'
-import { InjectModel } from '@nestjs/mongoose';
-import { StockTake } from './stock-take.schema';
-import { StockTakeItem } from './stock-take-item.schema';
-import { Model } from 'mongoose';
-import { ListStockTakeDto, StockTakeForm, StockTakeItemDtoSubmit, UpdateStockTakeForm } from './stock-take.dto';
-import { ProductLocation } from '../product/productLocation.schame';
-import { ProductLocationService } from '../product/productLocation.service';
-import { Product } from '../product/product.schame';
+import { InjectModel } from '@nestjs/mongoose'
+import { StockTake } from './stock-take.schema'
+import { StockTakeItem } from './stock-take-item.schema'
+import { Model, Types } from 'mongoose'
+import { ListStockTakeDto, StockTakeForm, StockTakeItemDtoSubmit, UpdateStockTakeForm } from './stock-take.dto'
+import { ProductLocation } from '../product/productLocation.schame'
+import { ProductLocationService } from '../product/productLocation.service'
+import { Product } from '../product/product.schame'
 
 @Injectable()
 export class StockTakeService {
@@ -194,9 +194,8 @@ export class StockTakeService {
             const finalData = {
                 status,
                 finishBy: username,
-                updatedAt: new Date()
+                ...(status === 2 ? { finishTime: new Date() } : {})
             }
-
 
             await this.stockTakeModel.updateOne({ _id }, finalData).exec()
 
@@ -294,7 +293,7 @@ export class StockTakeService {
     
         const finalFilter = {
             ...name? {  actionName: { $regex: name, $options: 'i' } } : {},
-            ...placeIds && placeIds.length > 0 ? { actionPlaceId: { $in: placeIds } } : {}
+            ...placeIds && placeIds.length > 0 ? { actionPlaceId: { $in: placeIds.map(id => new Types.ObjectId(id)) } } : {}
         }
     
         const lists = await this.stockTakeModel.aggregate([
@@ -314,7 +313,7 @@ export class StockTakeService {
             { $limit: limit },
         ]).exec()
     
-        const total = await this.stockTakeItemModel.find(finalFilter).countDocuments().exec()
+        const total = await this.stockTakeModel.countDocuments(finalFilter).exec()
         
         return {
             total,
@@ -330,7 +329,7 @@ export class StockTakeService {
         return await this.stockTakeItemModel.aggregate([
             {
                 $match: {
-                    stockTakeId
+                    stockTakeId: new Types.ObjectId(stockTakeId)
                 }
             },
             {

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { SysRole } from './role.schame'
 import { Model, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose'
-import { CreateSysRoleDto, ListRoleRequestDto, UpdateSysRoleDto } from './role.dto';
+import { ListRoleRequestDto, UpdateSysRoleDto } from './role.dto';
 import { ActionRecordService } from '../action-record/actionRecord.service';
 
 @Injectable()
@@ -24,7 +24,6 @@ export class SysRoleService {
         const checkData = await this.checkRoleExist(name, code)
 
         if (checkData) {
-
             await this.actionRecordService.saveRecord({
                 actionName: 'Create Role',
                 actionMethod: 'POST',
@@ -154,12 +153,12 @@ export class SysRoleService {
 
 
             return {
-                error: 'This role has been invalidated! Please contact admin!'
+                error: 'This role has been voided! Please contact admin!'
             }
         } else {
             const res = await this.sysRoleModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -170,17 +169,17 @@ export class SysRoleService {
                     actionData: {
                         _id,
                         status: 0,
-                    updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
                 })
                 return {
-                    error: 'Void role successfully!'
+                  message: 'Invalidate successfully!'
                 }
             } else {
                 return {
-                    error: 'Ooops! Something went wrong! Please try again!'
+                  error: 'Ooops! Something went wrong! Please try again!'
                 }
             }
         }
@@ -193,7 +192,7 @@ export class SysRoleService {
             return data
         } else {
             return {
-                error: 'This role has been voided! Please contact admin!'
+                error: 'This role has been invalidated! Please contact admin!'
             }
         }
     }
@@ -220,7 +219,7 @@ export class SysRoleService {
         const lists = await this.sysRoleModel.find(filters).skip(skip)
             .limit(limit)
             .exec()
-        const total = await this.sysRoleModel.countDocuments().exec()
+        const total = await this.sysRoleModel.countDocuments(filters).exec()
 
         return {
             total,
@@ -240,7 +239,7 @@ export class SysRoleService {
     }
 
     async loadRoleWithMenu(roleIds: any) {
-        const objectIds = roleIds.map(id => {
+        const objectIds = roleIds.map((id: string) => {
             if (id && Types.ObjectId.isValid(id)) {
                 return new Types.ObjectId(id);
             }

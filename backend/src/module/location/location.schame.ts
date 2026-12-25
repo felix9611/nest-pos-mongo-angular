@@ -5,7 +5,7 @@ import { BaseSchema } from '../base/baseSchema'
 export type LocationDocument = HydratedDocument<Location>
 @Schema()
 export class Location extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     placeCode!: string
 
     @Prop({ type: SchemaTypes.String, required: true })

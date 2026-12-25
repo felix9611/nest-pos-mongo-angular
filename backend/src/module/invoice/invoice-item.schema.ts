@@ -7,7 +7,7 @@ export type InvoiceItemDocument = HydratedDocument<InvoiceItem>
 export class InvoiceItem {
     _id!: Types.ObjectId
 
-    @Prop({ type: Types.ObjectId, required: true })
+    @Prop({ type: Types.ObjectId, required: true, index: true })
     invoiceId!: Types.ObjectId
 
     @Prop({ type: Types.ObjectId, required: true })

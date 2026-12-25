@@ -6,11 +6,11 @@ import { BaseSchema } from '../base/baseSchema'
 export type ReturnInvoiceDocument = HydratedDocument<ReturnInvoice>
 @Schema()
 export class ReturnInvoice extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     invoiceNumber!: string
 
     @Prop({ type: SchemaTypes.Date, required: true })
-    returnDate!: string
+    returnDate!: Date
 
     @Prop({ type: SchemaTypes.String, required: true })
     returnReason!: string
@@ -19,7 +19,7 @@ export class ReturnInvoice extends BaseSchema {
     returnLocationId!: Types.ObjectId
 
     @Prop({ type: SchemaTypes.String, required: true })
-    returnCaseNumber!: Types.ObjectId
+    returnCaseNumber!: string
 
     @Prop({ type: SchemaTypes.String })
     returnDatail?: string

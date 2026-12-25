@@ -5,7 +5,7 @@ import { BaseSchema } from '../base/baseSchema'
 export type SysRoleDocument = HydratedDocument<Department>
 @Schema()
 export class Department extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     deptCode!: string
 
     @Prop({ type: SchemaTypes.String, required: true })

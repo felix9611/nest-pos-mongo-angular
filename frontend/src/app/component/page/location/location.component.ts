@@ -51,10 +51,10 @@ export class LocationComponent {
             const answer = findMenuItem(data, 'Location', 'location')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false,
-                upload: answer.upload ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false,
+                upload: answer?.upload ?? false
                 // keep default value
             }
             this.excelFileSetting.code = answer?.excelFunctionCode ?? ''
@@ -176,7 +176,7 @@ export class LocationComponent {
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {

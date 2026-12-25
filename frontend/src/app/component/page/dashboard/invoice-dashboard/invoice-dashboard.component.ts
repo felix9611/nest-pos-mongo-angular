@@ -39,7 +39,7 @@ import { FilterListApiSmall, ListOption } from '../../../components/filter-list-
     templateUrl: './invoice-dashboard.component.html',
     // styleUrl: './invoice-dashboard.component.css',
 })
-export class InvoiceDashboardComponent implements OnInit {
+export class InvoiceDashboardComponent {
     private rightSubscription: Subscription
     private userRightSubscription: Subscription
     constructor(
@@ -54,10 +54,12 @@ export class InvoiceDashboardComponent implements OnInit {
         })  
         
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
+            if (!data?._id) return
             if (!(data.superAdmin || data.manager)) {
                 this.globalFilter.deptIds = data.deptIds
                 this.globalFilter.placeIds = data.placeIds
             }
+            this.runSearch()
         })
     }
 
@@ -74,20 +76,17 @@ export class InvoiceDashboardComponent implements OnInit {
         read: false
     }
 
-    ngOnInit(): void {
-        this.runSearch()
-    }
-
     async runSearch() {
-        await this.getByDeptAndQtys()
-        await this.getByDeptAndPrice()
-        await this.getByTypeAndPrice()
-        await this.getByTypeAndQtys()
-
-        await this.getByLocationAndQtys() 
-        await this.getByLocationAndPrice()
-        await this.getbyYearMonthAndQtys()
-        await this.getbyYearMonthAndPrice() 
+        await Promise.all([
+            this.getByDeptAndQtys(),
+            this.getByDeptAndPrice(),
+            this.getByTypeAndPrice(),
+            this.getByTypeAndQtys(),
+            this.getByLocationAndQtys(),
+            this.getByLocationAndPrice(),
+            this.getbyYearMonthAndQtys(),
+            this.getbyYearMonthAndPrice() 
+        ])
     }
 
     globalFilter: DashboardReqFilterDto = {

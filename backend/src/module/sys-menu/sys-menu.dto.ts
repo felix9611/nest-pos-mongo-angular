@@ -24,11 +24,6 @@ export interface SysMenuTree extends SysMenuDto {
     childrens: SysMenuTree[]
 }
 
-
-export interface SysMenuTree extends SysMenuDto {
-    childrens: SysMenuTree[]
-}
-
 export class CreateSysMenuBody {
     @ApiProperty({ description: 'Main Id , blank will be main' })
     mainId?: string

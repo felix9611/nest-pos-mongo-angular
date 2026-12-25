@@ -1,8 +1,7 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { BlacklsitService } from './blacklist.service';
 import { BlackListCreateDto, ListBlacklistRequestDto } from './blacklist.dto';
 import { JwtPayload } from '../auth/auth.dto';
-import { AuthGuard } from '../auth/AuthGuard';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BlackList } from './blacklist.schema';
 import { ReturnMsg } from 'src/tool/open-api-body';
@@ -13,7 +12,6 @@ export class BlacklistController {
     
     @ApiOperation({ summary: 'Create Blacklist' })
     @Post('create')
-    @UseGuards(AuthGuard)
     async create(@Body() createData: BlackListCreateDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
           return this.blacklsitService.create(createData)
@@ -24,7 +22,6 @@ export class BlacklistController {
 
     @ApiOperation({ summary: 'Update Blacklist' })
     @Post('update')
-    @UseGuards(AuthGuard)
     async update(@Body() create: BlackList, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
           return this.blacklsitService.update(create)
@@ -46,7 +43,6 @@ export class BlacklistController {
     @ApiOperation({ summary: 'Void data by Id'})
     @ApiResponse({ description: 'Return message only', status: 200, type: ReturnMsg })
     @Delete('remove/:id')
-    @UseGuards(AuthGuard)
     async remove(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
       if (user.superAdmin) {
         return this.blacklsitService.voidOne(id)
@@ -57,7 +53,6 @@ export class BlacklistController {
 
   @ApiOperation({ summary: 'Page and list'})
   @Post('list')
-  @UseGuards(AuthGuard)
   async listAndPage(@Body() req: ListBlacklistRequestDto, @Req() { user }: { user: JwtPayload }) {
     if (user.superAdmin === true) {
       return this.blacklsitService.listPage(req)

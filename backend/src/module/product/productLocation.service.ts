@@ -7,7 +7,6 @@ import {  CheckProductAndLocationDto, ListProductLocationtRequestDto, StockInOut
 import { Product } from './product.schame'
 import { Location } from '../location/location.schame'
 import { InvRecordService } from '../InvRecord/InvRecord.service'
-import { error } from 'console'
 
 @Injectable()
 export class ProductLocationService {
@@ -36,8 +35,35 @@ export class ProductLocationService {
             totalPrice 
         } = data
 
+        const numQty = Number(qty)
+        const numCost = Number(totalCost) || 0
+        const numPrice = Number(totalPrice) || 0
+
+        if ((!fromLocationId && !fromPlaceCode) || (!toLocationId && !toPlaceCode)) {
+            return { error: 'From and To location are required!' }
+        }
+        if (fromLocationId === toLocationId && fromPlaceCode === toPlaceCode) {
+            return { error: 'Cannot move stock in the same location!' }
+        }
+
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
+
+        if (!Number.isFinite(numQty) || numQty <= 0) {
+            return { error: 'Quantity must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numCost) || numCost < 0) {
+            return { error: 'Total costs must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numPrice) || numPrice <= 0) {
+            return { error: 'Total price must be greater than 0!' }
+        }
+
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
@@ -77,81 +103,116 @@ export class ProductLocationService {
             locationId: checkFormLocation._id
         })
 
+        if (!fromData?._id || Number(fromData?.qty) <= 0) {
+            return { error: 'The original location qty data is zero!' }
+        }
+        if (Number(fromData.qty) < Number(qty)) {
+            return { error: 'Insufficient stock in the original location!' }
+        }
+
         const toData: any = await this.productLocationModel.findOne({
             productId: checkProduct._id,
             locationId: checkToLocation._id
         })
 
-        if (fromData) {
-            const finalData = {
-                qty: fromData.qty - qty,
-                totalCost: fromData.totalCost - totalCost,
-                totalPrice: fromData.totalPrice - totalPrice
+        const deductRes = await this.productLocationModel.updateOne(
+            { _id: fromData._id, qty: { $gte: numQty } },
+            { $inc: { qty: -numQty, totalCost: -numCost, totalPrice: -numPrice } }
+        )
+        if (deductRes.modifiedCount === 0) {
+            return { error: 'Insufficient stock in the original location!' }
+        }
+
+        await this.invRecordService.insertRecord({
+            productId: checkProduct._id.toString(), 
+            locFrom: checkFormLocation._id.toString(),
+            locTo: checkToLocation._id.toString(),
+            qty: numQty,
+            cost: numCost,
+        })
+
+        if (toData?._id) {
+            const updateData = {
+                qty: Number(toData.qty) + numQty,
+                totalCost: Number(toData.totalCost) + numCost,
+                totalPrice: Number(toData.totalPrice) + numPrice
             }
 
-            await this.productLocationModel.updateOne(
-                { _id: fromData._id },
-                finalData
-            )
-
-            await this.invRecordService.insertRecord({
-                productId: checkProduct._id.toString(), 
-                locFrom: checkFormLocation._id.toString(),
-                locTo: checkToLocation._id.toString(),
-                qty: qty,
-                cost: totalCost,
-            })
-
-            if (toData) {
-                const updateData = {
-                    qty: toData.qty + qty,
-                    totalCost: toData.totalCost + totalCost,
-                    totalPrice: toData.totalPrice + totalPrice
-                }
-
-                await this.actionRecordService.saveRecord({
-                    actionName: 'Product Stock Move (Update)',
-                    actionMethod: 'POST',
-                    actionFrom: 'Stock Move',
-                    actionData: {
-                        ...updateData,
-                        productId: checkProduct._id.toString(), 
-                        locationId: checkToLocation._id.toString(),
+            await this.actionRecordService.saveRecord({
+                actionName: 'Product Stock Move (Update)',
+                actionMethod: 'POST',
+                actionFrom: 'Stock Move',
+                actionData: {
+                    ...updateData,
+                    productId: checkProduct._id.toString(), 
+                    locationId: checkToLocation._id.toString(),
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
                 })
 
-                return await this.productLocationModel.updateOne({ _id: toData._id }, updateData)
-            } else {
-                const createData = {
-                    productId: checkProduct._id,
-                    locationId: checkToLocation._id,
-                    qty: qty,
-                    totalCost: totalCost,
-                    totalPrice: totalPrice
+                const addRes = await this.productLocationModel.updateOne(
+                    { _id: toData._id },
+                    { $inc: { qty: numQty, totalCost: numCost, totalPrice: numPrice } }
+                )
+                if (addRes.modifiedCount === 0) {
+                    return { error: 'Same error on this location, please try again!' }
                 }
 
-                await this.actionRecordService.saveRecord({
-                    actionName: 'Product Stock Move (Create)',
-                    actionMethod: 'POST',
-                    actionFrom: 'Stock In',
-                    actionData: createData,
-                    actionSuccess: 'Success',
-                    createdAt: new Date()
-                })
-
-                const createRecord = new this.productLocationModel(createData)
-                return await createRecord.save()
+                return addRes
+        } else {
+            const createData = {
+                productId: checkProduct._id,
+                locationId: checkToLocation._id,
+                qty: qty,
+                totalCost: totalCost,
+                totalPrice: totalPrice
             }
+
+            await this.actionRecordService.saveRecord({
+                actionName: 'Product Stock Move (Create)',
+                actionMethod: 'POST',
+                actionFrom: 'Stock In',
+                actionData: createData,
+                actionSuccess: 'Success',
+                createdAt: new Date()
+            })
+
+            const createRecord = new this.productLocationModel(createData)
+            return await createRecord.save()
         }
     }
+    
 
     async stockOut(data: StockInOutProductLocationDto) {
         const { productCode, productId, placeCode, locationId, qty, totalCost, totalPrice } = data
 
+        if (!locationId) {
+            return { error: 'The location id are required!' }
+        }
+
+        const numQty = Number(qty)
+        const numCost = Number(totalCost) || 0
+        const numPrice = Number(totalPrice) || 0
+
+        if (!Number.isFinite(numQty) || numQty <= 0) {
+            return { error: 'Quantity must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numCost) || numCost < 0) {
+            return { error: 'Total costs must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numPrice) || numPrice <= 0) {
+            return { error: 'Total price must be greater than 0!' }
+        }
+
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
+
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
@@ -162,20 +223,23 @@ export class ProductLocationService {
             status: 1
         })
 
-        if (!checkProduct) throw new Error('No any product data record!')
-
-        if (!checLocation) throw new Error('No any this location record!')
+        if (!checkProduct) {
+            return { error: 'No any product data record!' }
+        }
+        if (!checLocation) {
+            return { error: 'No any this location record!' }
+        }
 
         const findOldData: any = await this.productLocationModel.findOne({ 
             productId: checkProduct._id, 
             locationId: checLocation?._id 
         }) 
 
-        if (findOldData) {
+        if (findOldData?._id) {
             const finalData = {
-                qty: findOldData.qty - qty,
-                totalCost: findOldData.totalCost - totalCost,
-                totalPrice: findOldData.totalPrice - totalPrice
+                qty: Number(findOldData.qty) - numQty,
+                totalCost: Number(findOldData.totalCost) - totalCost,
+                totalPrice: Number(findOldData.totalPrice) - totalPrice
             }
 
             await this.actionRecordService.saveRecord({
@@ -195,16 +259,19 @@ export class ProductLocationService {
                 productId: checkProduct._id.toString(), 
                 locFrom: checLocation._id.toString(),
                 locTo: '',
-                qty: -qty,
-                cost: -totalCost,
+                qty: -numQty,
+                cost: -numCost,
             })
             
-            return await this.productLocationModel.updateOne(
-                { _id: findOldData._id },
-                finalData
+            const deductRes = await this.productLocationModel.updateOne(
+                { _id: findOldData._id, qty: { $gte: numQty } },
+                { $inc: { qty: -numQty, totalCost: -numCost, totalPrice: -numPrice } }
             )
+            if (deductRes.modifiedCount === 0) {
+                return { error: 'Insufficient stock in the original location!' }
+            }
 
-
+            return deductRes
         } else {
             return {
                 error: 'No any product data record!'
@@ -215,8 +282,32 @@ export class ProductLocationService {
     async stockIn(data: StockInOutProductLocationDto) {
         const { productCode, productId, placeCode, locationId, qty, totalCost, totalPrice } = data
 
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
+
+        if (!locationId) {
+            return { error: 'The location id are required!' }
+        }
+
+        const numQty = Number(qty)
+        const numCost = Number(totalCost) || 0
+        const numPrice = Number(totalPrice) || 0
+
+        if (!Number.isFinite(numQty) || numQty <= 0) {
+            return { error: 'Quantity must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numCost) || numCost < 0) {
+            return { error: 'Total costs must be greater than 0!' }
+        }
+
+        if (!Number.isFinite(numPrice) || numPrice <= 0) {
+            return { error: 'Total price must be greater than 0!' }
+        }
+
         const checkProduct = await this.productModel.findOne({
-            ...productCode ? { _id: productId } : {},
+            ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
             status: 1
         })
@@ -244,11 +335,11 @@ export class ProductLocationService {
             locationId: checLocation?._id 
         })
 
-        if (findOldData) {
+        if (findOldData?._id) {
             const finalData = {
-                qty: findOldData.qty + qty,
-                totalCost: findOldData.totalCost + totalCost,
-                totalPrice: findOldData.totalPrice + totalPrice
+                qty: Number(findOldData.qty) + numQty,
+                totalCost: Number(findOldData.totalCost) + numCost,
+                totalPrice: Number(findOldData.totalPrice) + numPrice
             }
 
             await this.actionRecordService.saveRecord({
@@ -268,29 +359,34 @@ export class ProductLocationService {
                 productId: checkProduct._id.toString(), 
                 locFrom: '',
                 locTo: checLocation._id.toString(),
-                qty: qty,
-                cost: totalCost,
+                qty: numQty,
+                cost: numCost,
             })
-            
-            return await this.productLocationModel.updateOne(
+
+            const addRes = await this.productLocationModel.updateOne(
                 { _id: findOldData._id },
-                finalData
+                { $inc: { qty: numQty, totalCost: numCost, totalPrice: numPrice } }
             )
+            if (addRes.modifiedCount === 0) {
+                return { error: 'Insufficient stock in the original location!' }
+            }
+            
+            return addRes
         } else {
             const finalData = {
                 productId: checkProduct._id, 
                 locationId: checLocation._id,
-                qty,
-                totalCost,
-                totalPrice
+                qty: numQty,
+                totalCost: numCost,
+                totalPrice: numPrice
             }
 
             await this.invRecordService.insertRecord({
                 productId: checkProduct._id.toString(), 
                 locFrom: '',
                 locTo: checLocation._id.toString(),
-                qty: qty,
-                cost: totalCost,
+                qty: numQty,
+                cost: numCost,
             })
 
 
@@ -309,14 +405,22 @@ export class ProductLocationService {
     }
 
     async listWithFilter(req: ListProductLocationtRequestDto) {
-        const { locationIds, assetCode } = req
+        const { locationIds, productCode } = req
 
-        const filters = {
+        let filters: any = {
             ...locationIds && locationIds.length > 0 ? { locationId: { $in: locationIds} } : {},
-            ...assetCode ? { assetCode } : {}
         }
 
-        const lists = await await this.productLocationModel.aggregate([
+        if (productCode) {
+            const productData = await this.productModel.findOne({ productCode, status: 1 })
+            if (!productData?._id) {
+                return []
+            }
+            
+            filters.productId = productData._id.toString()
+        }
+
+        const lists = await this.productLocationModel.aggregate([
             {
                 $match: filters
             },
@@ -326,7 +430,6 @@ export class ProductLocationService {
                     let: { productIdStr: { $toObjectId: '$productId' } }, // Convert deptId to ObjectId
                     pipeline: [
                         { $match: { $expr: { $eq: ['$_id', '$$productIdStr'] } } },
-                        ...assetCode ? [{ $match: { assetCode }}] : []
                     ],
                     as: 'product'
                 }
@@ -343,7 +446,11 @@ export class ProductLocationService {
             { $unwind: { path: '$location', preserveNullAndEmptyArrays: true } },
         ]).exec()
 
-        const newLists = lists.map((item: any) => {
+        if (!lists?.length) {
+            return []
+        } 
+
+        return lists.map((item: any) => {
             return {
                 ...item,
                 productCode: item.product?.productCode,
@@ -358,21 +465,27 @@ export class ProductLocationService {
                 placeName: item.location?.placeName,
             }
         })
-
-        return newLists
     }
 
     async listPage(req: ListProductLocationtRequestDto) {
-        const { page, limit, locationIds, assetCode } = req
+        const { page, limit, locationIds, productCode } = req
 
         const skip = (page - 1) * limit
 
-        const filters = {
-            ...assetCode ? { assetCode } : {},
-            ...locationIds && locationIds.length > 0 ? { locationId: { $in: locationIds} } : {}
+        let filters: any = {
+            ...locationIds && locationIds.length > 0 ? { locationId: { $in: locationIds} } : {},
         }
 
-        const lists = await await this.productLocationModel.aggregate([
+        if (productCode) {
+            const productData = await this.productModel.findOne({ productCode, status: 1 })
+            if (!productData?._id) {
+                return { total: 0, page, limit, totalPages: 0, lists: [] }
+            }
+            
+            filters.productId = productData._id.toString()
+        }
+
+        const lists = await this.productLocationModel.aggregate([
             {
                 $match: filters
             },
@@ -382,7 +495,7 @@ export class ProductLocationService {
                     let: { productIdStr: { $toObjectId: '$productId' } }, // Convert deptId to ObjectId
                     pipeline: [
                         { $match: { $expr: { $eq: ['$_id', '$$productIdStr'] } } },
-                        ...assetCode ? [{ $match: { assetCode }}] : []
+                        ...productCode ? [{ $match: { productCode }}] : []
                     ],
                     as: 'product'
                 }
@@ -419,7 +532,7 @@ export class ProductLocationService {
             locationId
         })
 
-        if (checkProduct) {
+        if (checkProduct?._id) {
             return {
                 status: true,
                 data: checkProduct

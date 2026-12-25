@@ -5,7 +5,7 @@ import { BaseSchema } from '../../base/baseSchema'
 export type MemberDocument = HydratedDocument<MemberSpecialDay>
 @Schema()
 export class MemberSpecialDay extends BaseSchema {
-    @Prop({ type: Types.ObjectId, required: true })
+    @Prop({ type: Types.ObjectId, required: true, index: true })
     memberId!: Types.ObjectId
 
     @Prop({ type: SchemaTypes.String })

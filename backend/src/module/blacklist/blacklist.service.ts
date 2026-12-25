@@ -61,7 +61,7 @@ export class BlacklsitService {
                 networkProvider,
                 status: 1,
                 createdAt: new Date(),
-                updatadAt: new Date()
+                updatedAt: new Date()
             }
 
             const created = new this.blackListModel(finalData)
@@ -177,7 +177,7 @@ export class BlacklsitService {
         const lists = await this.blackListModel.find(filters).skip(skip)
             .limit(limit)
             .exec()
-        const total = await this.blackListModel.find(filters).countDocuments().exec()
+        const total = await this.blackListModel.countDocuments(filters).exec()
     
         return {
             total,

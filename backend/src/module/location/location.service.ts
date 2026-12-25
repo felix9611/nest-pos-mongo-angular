@@ -131,7 +131,7 @@ export class LocationService {
         } else {
             const res = await this.locationModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -142,7 +142,7 @@ export class LocationService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
@@ -283,7 +283,7 @@ export class LocationService {
         const lists = await this.locationModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-        const total = await this.locationModel.countDocuments().exec()
+        const total = await this.locationModel.countDocuments(filters).exec()
     
         return {
             total,

@@ -206,7 +206,7 @@ export class ProductService {
         } else {
             const res = await this.productModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -217,7 +217,7 @@ export class ProductService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
@@ -316,7 +316,12 @@ export class ProductService {
         const skip = (page - 1) * limit
 
         const filters = {
-            ...query? { $text: { $search: query } } : {},
+            ...query? { 
+                $or: [
+                    { productName: { $regex: query, $options: 'i'} },
+                    { productCode: { $regex: query, $options: 'i'} }
+                ]
+             } : {},
             ...name? { productName: { $regex: name, $options: 'i'} } : {},
             ...code? { productCode: { $regex: code, $options: 'i'} } : {},
             ...typeIds && typeIds.length > 0 ? { typeId: { $in: typeIds } } : {},
@@ -324,7 +329,7 @@ export class ProductService {
             status: 1
         }
 
-        const lists = await await this.productModel.aggregate([
+        const lists = await this.productModel.aggregate([
             {
                 $match: filters
             },
@@ -351,9 +356,9 @@ export class ProductService {
             },
             { $unwind: { path: '$department', preserveNullAndEmptyArrays: true } },
             { $unwind: { path: '$producttype', preserveNullAndEmptyArrays: true } },
+            { $sort: { productCodeInt: 1 } },
             { $skip: skip },
             { $limit: limit },
-            { $sort: { productCodeInt: 1 } } 
         ]).exec()
 
         const total = await this.productModel.countDocuments(filters).exec()
@@ -431,8 +436,9 @@ export class ProductService {
                 productId,
                 status: 1
             })
-            return create.save()
+            await create.save()
         }
+        return
     }
 
     async getListFiles(productId: string) {
@@ -451,7 +457,7 @@ export class ProductService {
         if (check) {
             const res = await this.productFileModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
     
             if (res) {
@@ -462,7 +468,7 @@ export class ProductService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()

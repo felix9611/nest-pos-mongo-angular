@@ -21,7 +21,7 @@ export class ActionRecord {
     @Prop({ type: SchemaTypes.String, required: true })
     actionSuccess!: string
 
-    @Prop({ type: SchemaTypes.Date, default: Date.now})
+    @Prop({ type: SchemaTypes.Date, default: Date.now, index: true })
     createdAt!: string
 }
 

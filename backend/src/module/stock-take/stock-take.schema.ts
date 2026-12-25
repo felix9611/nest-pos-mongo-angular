@@ -7,11 +7,11 @@ export type StockTakeDocument = HydratedDocument<StockTake>
 export class StockTake {
     _id!: Types.ObjectId
 
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     actionName!: string
 
     @Prop({ type: Types.ObjectId, required: true, ref: 'Location' })
-    actionPlaceId!: string 
+    actionPlaceId!: Types.ObjectId 
 
     @Prop({ type: SchemaTypes.String })
     remark?: string

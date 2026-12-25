@@ -9,7 +9,7 @@ export class ApiKey {
     @Prop({ type: SchemaTypes.String, default: Date.now })
     source!: string
 
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     key!: string
 
     @Prop({ type: SchemaTypes.Number, default: 1})

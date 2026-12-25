@@ -21,8 +21,16 @@ export interface CreateUserRequestDto {
     userData: CreateUserDto
 }
 
-export interface UpdateUserDto extends CreateUserDto{
+export interface UpdateUserDto{
     _id: string
+    username: string
+    avatarBase64?: string
+    deptIds?: string[]
+    email: string
+    roles?: string[],
+    placeIds?: string[]
+    superAdmin?: boolean
+    manager?: boolean
 }
 
 export interface ListUserRequestDto {

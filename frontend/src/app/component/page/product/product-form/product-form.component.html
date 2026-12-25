@@ -84,7 +84,7 @@
             <label class="lg:col-span-2">Vendor
               <app-filter-list-api
                 label="Vendor"
-                [apiUrl]="'/base/vendor/list'"
+                [apiUrl]="'/base/vendor/filter/list'"
                 [requestBody]="vendorSearchForm"
                 [postApi]="loadVendorLists"
                 [multiple]="false"
@@ -201,8 +201,8 @@
       [fileList]="editForm.productListFiles" 
       fileNameKey="fileName" 
       filePathKey="base64"
-      removeFileApi="/asset/asset-list/file-remove/:id"
-      [loadFileApi]="'/asset/asset-list/load-file/' + theId"
+      removeFileApi="/product/product-list/file-remove/:id"
+      [loadFileApi]="'/product/product-list/load-file/' + theId"
     />
   }
 </div>

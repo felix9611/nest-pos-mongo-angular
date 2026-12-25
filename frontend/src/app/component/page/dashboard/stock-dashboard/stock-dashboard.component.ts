@@ -39,7 +39,7 @@ import { FilterListApiSmall, ListOption } from '../../../components/filter-list-
     templateUrl: './stock-dashboard.component.html',
     // styleUrl: './invoice-dashboard.component.css',
 })
-export class StockDashboardComponent implements OnInit {
+export class StockDashboardComponent {
     private rightSubscription: Subscription
     private userRightSubscription: Subscription
     constructor(
@@ -54,10 +54,12 @@ export class StockDashboardComponent implements OnInit {
         })
         
         this.userRightSubscription = this.userStoreService.user$.subscribe((data: any) => {
+            if (!data?._id) return
             if (!(data.superAdmin || data.manager)) {
                 this.globalFilter.deptIds = data.deptIds
                 this.globalFilter.placeIds = data.placeIds
             }
+            this.runSearch()
         })
     }
 
@@ -70,25 +72,21 @@ export class StockDashboardComponent implements OnInit {
         }
     }
 
-
     userRightInside = {
         read: false
     }
 
-    ngOnInit(): void {
-        this.runSearch()
-    }
-
     async runSearch() {
-        await this.getByDeptAndQtys()
-        await this.getByDeptAndPrice()
-        await this.getByTypeAndPrice()
-        await this.getByTypeAndQtys()
-        await this.getByLocationAndQtys() 
-        await this.getByLocationAndPrice()
-
-        await this.getInvintoryRecordQtys()
-        await this.getInvintoryRecordPrices()
+        await Promise.all([
+            this.getByDeptAndQtys(),
+            this.getByDeptAndPrice(),
+            this.getByTypeAndPrice(),
+            this.getByTypeAndQtys(),
+            this.getByLocationAndQtys(),
+            this.getByLocationAndPrice(),
+            this.getInvintoryRecordQtys(),
+            this.getInvintoryRecordPrices(),
+        ])
     }
 
     globalFilter: DashboardReqFilterDto = {
@@ -107,7 +105,7 @@ export class StockDashboardComponent implements OnInit {
 
         const res = await this.runQueryData(dataQuery)
 
-        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'totalCost')
+        const qtys = transformDataNoDate(res, 'column', false, 'typeName', 'totalQty')
         const qtysDataSet = qtys[0].dataPoints
 
         this.byTypeAndQtys = {

@@ -134,7 +134,7 @@ export class CodeTypeService {
         } else {
             const res = await this.codeTypeModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
         
             if (res.modifiedCount === 1) {
@@ -145,7 +145,7 @@ export class CodeTypeService {
                     actionData: {
                         _id,
                         status: 0,
-                        updateAt: new Date()
+                        updatedAt: new Date()
                     },
                     actionSuccess: 'Success',
                     createdAt: new Date()
@@ -230,7 +230,7 @@ export class CodeTypeService {
             const lists = await this.codeTypeModel.find(filters).skip(skip)
                 .limit(limit)
                 .exec()
-            const total = await this.codeTypeModel.countDocuments().exec()
+            const total = await this.codeTypeModel.countDocuments(filters).exec()
     
             return {
                 total,

@@ -1,10 +1,9 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Req } from '@nestjs/common'
 import { DepartmentService } from './department.service';
 import { CreateDeptBody, DepartmentBody, ListDepartmentQuery, ListDepartmentQueryRes, ListDeptRequestDto, UpdateDeptBody, UpdateDeptDto } from './department.dto';
-import { AuthGuard } from '../auth/AuthGuard'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { ReturnMsg } from '../../tool/open-api-body'
-import { JwtPayload } from '../auth/auth.dto';
+import { JwtPayload } from '../auth/auth.dto'
 
 @Controller('sys/department')
 export class DepartmentController {
@@ -15,7 +14,6 @@ export class DepartmentController {
     @ApiResponse({ description: 'If save successful', status: 201, type: DepartmentBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('create')
-    @UseGuards(AuthGuard)
     async create(@Body() createData: UpdateDeptDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.deptService.create(createData)
@@ -28,7 +26,6 @@ export class DepartmentController {
     @ApiBody({ type: UpdateDeptBody })
     @ApiResponse({ description: 'If not save successful',status: 200,type: ReturnMsg })
     @Post('update')
-    @UseGuards(AuthGuard)
     async update(@Body() updateDto: UpdateDeptDto, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.deptService.update(updateDto)
@@ -41,7 +38,6 @@ export class DepartmentController {
     @ApiResponse({ status: 201, type: DepartmentBody })
     @ApiResponse({ description: 'If no data', status: 200, type: ReturnMsg })
     @Get('one/:id')
-    @UseGuards(AuthGuard)
     async getOneById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.deptService.getOneById(id)
@@ -53,7 +49,6 @@ export class DepartmentController {
     @ApiOperation({ summary: 'Void One by Id' })
     @ApiResponse({  description: 'Return message only', status: 200, type: ReturnMsg })
     @Get('remove/:id')
-    @UseGuards(AuthGuard)
     async removeById(@Param('id') id: string, @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.deptService.invalidateDepartment(id)
@@ -65,7 +60,6 @@ export class DepartmentController {
     @ApiOperation({ summary: 'Get all data' })
     @ApiResponse({ status: 201, type: [DepartmentBody] })
     @Get('getAll')
-    @UseGuards(AuthGuard)
     async getAll(@Req() { user }: { user: JwtPayload }) {
         return this.deptService.findAll()
     }
@@ -74,7 +68,6 @@ export class DepartmentController {
     @ApiBody({ type: ListDepartmentQuery })
     @ApiResponse({ status: 200,  type: [DepartmentBody] })
     @Post('filter/list')
-    @UseGuards(AuthGuard)
     async listWithFilters(@Body() req: ListDeptRequestDto, @Req() { user }: { user: JwtPayload }) {
         return this.deptService.listWithFilters(req, user)
     }
@@ -83,7 +76,6 @@ export class DepartmentController {
     @ApiBody({ type: ListDepartmentQuery })
     @ApiResponse({ status: 200,  type: ListDepartmentQueryRes })
     @Post('list')
-    @UseGuards(AuthGuard)
     async listAndPage(@Body() req: ListDeptRequestDto, @Req() { user }: { user: JwtPayload }) {
         return this.deptService.listPage(req)
     }
@@ -93,7 +85,6 @@ export class DepartmentController {
     @ApiResponse({ description: 'If save successful', status: 201, type: DepartmentBody })
     @ApiResponse({ description: 'If not save successful', status: 200, type: ReturnMsg })
     @Post('batch-create')
-    @UseGuards(AuthGuard)
     async importData(@Body() createDatas: UpdateDeptBody[], @Req() { user }: { user: JwtPayload }) {
         if (user.superAdmin === true) {
             return await this.deptService.importData(createDatas)

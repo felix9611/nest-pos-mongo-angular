@@ -16,8 +16,6 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox'
 import { buildTreeForUI } from './function'
 import { NzFormatEmitEvent, NzTreeComponent, NzTreeModule, NzTreeNodeOptions } from 'ng-zorro-antd/tree';
 import { UserStoreService } from '../../../../state/user.service'
-import { read, write } from 'fs'
-import { update } from 'plotly.js-dist-min'
 import { findMenuItem } from '../../tool-function'
 import { Subscription } from 'rxjs'
 
@@ -51,9 +49,9 @@ export class RoleComponent implements OnInit{
             const answer = findMenuItem(data, 'Role', 'role')
             this.userRightInside = {
                 read: answer?.read ?? false,
-                write: answer.write ?? false,
-                update: answer.update ?? false,
-                delete: answer.delete ?? false
+                write: answer?.write ?? false,
+                update: answer?.update ?? false,
+                delete: answer?.delete ?? false
                  // keep default value
             }
         })   
@@ -190,7 +188,7 @@ export class RoleComponent implements OnInit{
 
 
     dateFormat(data: string) {
-        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:MM') : null
+        return data ? moment(new Date(data)).format('DD-MM-YYYY HH:mm') : null
     }
 
     async getOneData(id:string) {

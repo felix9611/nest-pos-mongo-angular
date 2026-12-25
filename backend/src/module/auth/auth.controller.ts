@@ -1,7 +1,6 @@
 
-import { Body, Controller, Post, Get, HttpCode, HttpStatus, UseGuards, Req } from '@nestjs/common'
+import { Body, Controller, Post, Get, HttpCode, HttpStatus, Req } from '@nestjs/common'
 import { AuthService } from './auth.service'
-import { AuthGuard } from './AuthGuard'
 import { SysUserService } from '../sys-user/sysUser.service'
 import { Public } from './public.decorator'
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger'
@@ -29,7 +28,6 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'If successful', type: VerifyTokenRes })
   @ApiResponse({ status: 201, description: 'If unsuccessful', type: ReturnMsg })
   @Get('verify-token')
-  @UseGuards(AuthGuard)
   async verfiyToken(@Req() req: any) {
     return await this.authService.verifyToken(req.headers.authorization)
   }
@@ -37,14 +35,13 @@ export class AuthController {
   @ApiOperation({ summary: 'Get User Profile'})
   @ApiResponse({ status: 200, description: 'If successful', type: UserDetailDto })
   @Get('user-profile')
-  @UseGuards(AuthGuard)
   async getUserProfile(@Req() req: any) {
     return await this.userService.findOneUser(req.user.username)
   }
-
+  /*
   @Public()
   @Post('api/login')
   async apiGetToken(@Body() req: ApiKeyLoginBody){
     return await this.authService.apiLogin(req)
-  }
+  }*/
 }

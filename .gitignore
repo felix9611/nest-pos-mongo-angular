@@ -1,3 +1,4 @@
 backend/yarn.lock
 backend/package-lock.json
 frontend/yarn.lock
+backend/tsconfig.build.tsbuildinfo

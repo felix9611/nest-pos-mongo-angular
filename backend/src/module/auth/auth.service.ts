@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { SysUserService } from '../sys-user/sysUser.service'
 import { JwtService } from '@nestjs/jwt'
-import { hashPassword, salt } from '../../tool/password-tools'
-import { ApiKeyLoginBody, InvalidApiAddress } from './auth.dto'
+import { verifyPassword } from '../../tool/password-tools'
+import { ApiKeyLoginBody } from './auth.dto'
 import { env } from 'process'
 import { isIP } from 'net'
 import { ApiKeyService } from '../apikey/apikey.service'
@@ -29,7 +29,7 @@ export class AuthService {
     const banIPcount: number = await this.blacklistService.blacklistLength()
 
     if (banIPcount > 0) {
-      banIP = await this.blacklistService.isBlocked(ipAddress)
+      banIP = await this.blacklistService.isBlocked(ip)
     }
 
     // Validate IP address and Ray ID
@@ -43,13 +43,13 @@ export class AuthService {
 
     const user = await this.usersService.findOneUserAllData(username)
 
-    // Validate user and password
-    const passwordString = hashPassword(password, salt)
-
-    if (!user || user.password !== passwordString) {
+    const { valid, needsRehash } = await verifyPassword(password, user?.password ?? '')
+    if (!user || !valid) {
       await this.usersService.saveLoginRecord(username, ip, 'Failed', ray)
-
       throw new UnauthorizedException('Not allowed to login!')
+    }
+    if (needsRehash) {
+      await this.usersService.updatePassword(user.username, password)
     }
 
     const payload = {
@@ -106,31 +106,22 @@ export class AuthService {
 
   async apiLogin(req: ApiKeyLoginBody) {
     const data = await this.apiKeyService.getKeyData(req.source)
-
-     if (!data) {
-      return {
-        msg: 'Source not found'
-      }
+    const { valid, needsRehash } = await verifyPassword(req.answer, data?.key ?? '')
+    if (!data || !valid) {
+      throw new UnauthorizedException('Not allowed to login!')
     }
-
-    const keyString = hashPassword(req.answer, salt)
-
-    if (data.key !== keyString) {
-      return {
-        msg: 'Answer not match!'
-      }
-    } else {
-      const apiPayload = {
-        issuer: env.JWT_ISSUER,
-        source: data.source
-      }
-
-      return {
-        accessToken: await this.jwtService.signAsync(apiPayload, {
-          secret: env.JWT_SECRET,
-          issuer: env.JWT_ISSUER
-        })
-      }
+    if (needsRehash) {
+      await this.apiKeyService.updatePassword(req.source, req.answer)
+    }
+    const apiPayload = {
+      issuer: env.JWT_ISSUER,
+      source: data.source
+    }
+    return {
+      accessToken: await this.jwtService.signAsync(apiPayload, {
+        secret: env.JWT_SECRET,
+        issuer: env.JWT_ISSUER
+      })
     }
   }
 }

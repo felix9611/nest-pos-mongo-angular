@@ -219,7 +219,7 @@ export class InvRecordService {
         ]).exec()
         
         
-        const total = await this.invRecordModel.find(filter).countDocuments().exec()
+        const total = await this.invRecordModel.countDocuments(filter).exec()
     
         return {
             total,

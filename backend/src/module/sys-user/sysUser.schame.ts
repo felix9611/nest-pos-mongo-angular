@@ -2,13 +2,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import { HydratedDocument, SchemaTypes, Types } from 'mongoose'
 import { BaseSchema } from '../base/baseSchema'
-import { Department, DepartmentSchema } from '../department/department.schame'
-import { SysRole, SysRoleSchema } from '../sys-role/role.schame'
 
 export type SysUserDocument = HydratedDocument<SysUser>
 @Schema()
 export class SysUser extends BaseSchema {
-    @Prop({ type: SchemaTypes.String, required: true })
+    @Prop({ type: SchemaTypes.String, required: true, index: true })
     username!: string
 
     @Prop({ type: SchemaTypes.String, required: true })
@@ -23,10 +21,10 @@ export class SysUser extends BaseSchema {
     @Prop({ type: SchemaTypes.Boolean, required: true })
     manager?: boolean
 
-    @Prop({ type: Types.ObjectId, required: true, ref: 'Department' })
+    @Prop({ type: [Types.ObjectId], required: true, ref: 'Department' })
     deptIds!: Types.ObjectId[]
 
-    @Prop({ type: Types.ObjectId, required: true, ref: 'Department' })
+    @Prop({ type: [Types.ObjectId], required: true, ref: 'Department' })
     placeIds!: Types.ObjectId[]
 
     @Prop({ type: SchemaTypes.String })

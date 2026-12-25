@@ -49,6 +49,12 @@ export class InvoiceService {
             { $unwind: { path: '$member', preserveNullAndEmptyArrays: true } },
         ]).exec()
 
+        if (!baseData.length) {
+            return {
+                error: 'No any data!'
+            }
+        }
+
         const invoiceData = baseData[0]
 
         const itemData = await this.invoiceItemModel.aggregate([
@@ -69,8 +75,8 @@ export class InvoiceService {
 
         return {
             ...invoiceData,
-            invoiceItems: itemData,
-            invoicePayments: paymentData
+            invoiceItems: itemData || [],
+            invoicePayments: paymentData || []
         }
     }
 
@@ -308,7 +314,7 @@ export class InvoiceService {
         } else { 
             await this.invoiceModel.updateOne({ _id}, {
                 status: 0,
-                updateAt: new Date()
+                updatedAt: new Date()
             }).exec()
     
             await this.actionRecordService.saveRecord({
@@ -318,7 +324,7 @@ export class InvoiceService {
                 actionData: {
                     _id,
                     status: 0,
-                    updateAt: new Date()
+                    updatedAt: new Date()
                 },
                 actionSuccess: 'Success',
                 createdAt: new Date()
@@ -331,13 +337,18 @@ export class InvoiceService {
         }
     }
 
-    async listWithFilter(req: InvoiceListRequestDto) {
-        const { number, dateRange } = req
-
-        const filter = {
+    listFilterMaker(req: InvoiceListRequestDto) {
+        const { number, dateRange, locationIds } = req
+        return {
             ...(number ? { number: { $regex: number, $options: 'i' } } : {}),
-            ...(dateRange && dateRange.length > 0 ? {  createdAt: { $gte: new Date(dateRange[0]), $lte: new Date(dateRange[1]) } } : {})
+            ...(dateRange && dateRange.length > 0 ? {  createdAt: { $gte: new Date(dateRange[0]), $lte: new Date(dateRange[1]) } } : {}),
+            ...(locationIds && locationIds.length > 0 ? { locationId: { $in: locationIds.map(id => new Types.ObjectId(id)) } } : {})
         }
+    }
+
+    async listWithFilter(req: InvoiceListRequestDto) {
+
+        const filter = this.listFilterMaker(req)
 
         const lists = await this.invoiceModel.aggregate([
              {
@@ -383,14 +394,10 @@ export class InvoiceService {
     }
 
     async listPage(req: InvoiceListRequestDto) {
-        const { page, limit, number, dateRange, locationIds } = req
+        const { page, limit } = req
         const skip = (page - 1) * limit
 
-        const filter = {
-            ...(number ? { number: { $regex: number, $options: 'i' } } : {}),
-            ...(dateRange && dateRange.length > 0 ? {  createdAt: { $gte: new Date(dateRange[0]), $lte: new Date(dateRange[1]) } } : {}),
-            ...(locationIds && locationIds.length > 0 ? { locationId: { $in: locationIds } } : {})
-        }
+        const filter = this.listFilterMaker(req)
 
         const lists = await this.invoiceModel.aggregate([
             {
