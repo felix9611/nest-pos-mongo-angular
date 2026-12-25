@@ -45,11 +45,9 @@ export class SysMenuService {
       })
 
       return {
-          error: 'This System Menu already exist!'
+        error: 'This System Menu already exist!'
       }
     } else {
-
-
       const finalData = {
         ..._data,
         name,
@@ -88,7 +86,7 @@ export class SysMenuService {
       })
 
       return {
-          error: 'This System Menu has been voided! Please contact admin!'
+        error: 'This System Menu has been voided! Please contact admin!'
       }
     } else {
       const finalData = {

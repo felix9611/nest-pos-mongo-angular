@@ -1,12 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger'
-import { SysMenuBody } from '../sys-menu/sys-menu.dto'
-import { CommonPageAndList, CommonPageAndListResponse } from 'src/tool/open-api-body'
+import { ApiProperty } from "@nestjs/swagger"
+import { exec } from "child_process"
+import { CommonPageAndList, CommonPageAndListResponse } from "src/tool/open-api-body"
+import { SysMenuBody } from "../sys-menu/sys-menu.dto"
 
 export interface CreateSysRoleDto {
     name: string
     code: string
-    remark?: string
-    meunIds?: number[]
+    remark: string
+    meunIds: string[]
     read: boolean
     write: boolean
     delete: boolean

@@ -1,3 +1,4 @@
+
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { SysUser } from './sysUser.schame'
 import { Model } from 'mongoose'
@@ -24,7 +25,9 @@ export class SysUserService {
   async createUser(createUserRequest: CreateUserRequestDto) {
     const { userData } = createUserRequest
 
-    const checkData = await this.sysUserModel.findOne({ $or: [{ username: userData.username }, { email: userData.email }], status: 1 }).exec()
+    const orConditions: any[] = [{ username: userData.username }]
+    if (userData.email) orConditions.push({ email: userData.email })
+    const checkData = await this.sysUserModel.findOne({ $or: orConditions, status: 1 }).exec()
 
     if (checkData?.status === 1) {
       return {
@@ -34,7 +37,7 @@ export class SysUserService {
       const preset = process.env.PRESET_PW
       if (!preset) {
         return {
-            error: 'PRESET PASSWORD variable is not configured!'
+          error: 'PRESET PASSWORD variable is not configured!'
         }
       }
       const hashed = await hashPassword(preset)
@@ -223,7 +226,6 @@ export class SysUserService {
 
     const loginRecords = await this.loginRecordModel.find({ username }).sort({ loginTime: -1 }).limit(15).exec()
   
-    
     const finalUserData = answer[0]
     if (!finalUserData) return null
     delete finalUserData.password
@@ -341,3 +343,4 @@ export class SysUserService {
     return await create.save()
   }
 }
+
