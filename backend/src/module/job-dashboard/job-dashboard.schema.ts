@@ -45,7 +45,7 @@ export class JobDashboard extends BaseSchema {
     @Prop({ type: SchemaTypes.Array, required: false, default: [] })
     checkLists?: CheckList[]
 
-    @Prop({ type: Types.ObjectId, required: false, default: [] })
+    @Prop({ type: [Types.ObjectId], required: false, default: [] })
     userIds?: Types.ObjectId[]
 
     @Prop({ type: SchemaTypes.Mixed, required: false, default: {} })
