@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { JobDashboard } from './job-dashboard.schema'
 import { InjectModel } from '@nestjs/mongoose'
 import { ActionRecordService } from '../action-record/actionRecord.service'
-import { Model } from 'mongoose'
+import { Model, Types } from 'mongoose'
 import { ListJobDashboardRequestDto, UpdateJobDashboardStatusDto } from './job-dashboard.dto'
 import { JwtPayload } from '../auth/auth.dto'
 
@@ -409,7 +409,7 @@ export class JobDashboardService {
         
         const filter = {
             ...(!(user.superAdmin || user.manager) ? 
-                { userIds: { $in: [user.sub] }, status: { $lt: 3 } }: { status: { $lt: 5 } }
+                { userIds: { $in: [new Types.ObjectId(user.sub)] }, status: { $lt: 3 } }: { status: { $lt: 5 } }
             ),
             jobValid: true
         }

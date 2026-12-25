@@ -46,6 +46,10 @@ export class ProductLocationService {
             return { error: 'Cannot move stock in the same location!' }
         }
 
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
+
         if (!Number.isFinite(numQty) || numQty <= 0) {
             return { error: 'Quantity must be greater than 0!' }
         }
@@ -195,6 +199,10 @@ export class ProductLocationService {
             return { error: 'Total price must be greater than 0!' }
         }
 
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
+
         const checkProduct = await this.productModel.findOne({
             ...productId ? { _id: productId } : {},
             ...productCode ? { productCode } : {},
@@ -265,6 +273,10 @@ export class ProductLocationService {
 
     async stockIn(data: StockInOutProductLocationDto) {
         const { productCode, productId, placeCode, locationId, qty, totalCost, totalPrice } = data
+
+        if (!productId && !productCode) {
+            return { error: 'Cannot without product data!' }
+        }
 
         if (!locationId) {
             return { error: 'The location id are required!' }
@@ -344,7 +356,7 @@ export class ProductLocationService {
             })
 
             const addRes = await this.productLocationModel.updateOne(
-                { _id: findOldData._id, qty: { $gte: -numQty } },
+                { _id: findOldData._id },
                 { $inc: { qty: numQty, totalCost: numCost, totalPrice: numPrice } }
             )
             if (addRes.modifiedCount === 0) {
