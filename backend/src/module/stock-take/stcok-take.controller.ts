@@ -21,7 +21,7 @@ export class StockTakeController {
         if (!data || 'error' in data) {
             return data
         }
-        if (!data.actionPlaceId || !user.placeIds.includes(String(data.actionPlaceId))) {
+        if (!user?.superAdmin && (!data.actionPlaceId || !user.placeIds.includes(String(data.actionPlaceId)))) {
             throw new HttpException({ message: 'Location access denied' }, HttpStatus.FORBIDDEN)
         }
         return data
